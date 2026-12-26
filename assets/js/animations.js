@@ -491,7 +491,7 @@
       dot(g, ...at(window.Arm3D.forward(this.q).tip), 5 * ratio, c.orange);
     },
     read() {
-      return `Joint angles: ${this.q.map((v) => `${((v * 180) / Math.PI).toFixed(0)}°`).join(", ")}`;
+      return `Joint angles: ${this.q.map((v) => `${Math.round((v * 180) / Math.PI) || 0}°`).join(", ")}`;
     },
   };
 

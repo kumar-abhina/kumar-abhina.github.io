@@ -467,6 +467,11 @@ body > .container.mt-5 {
     }
   }
 
+  // The still picture shows only until the animation has loaded.
+  .project-picture:has(.is-ready) > figure {
+    visibility: hidden;
+  }
+
   h2,
   h3 {
     margin: 0 0 0.4rem;

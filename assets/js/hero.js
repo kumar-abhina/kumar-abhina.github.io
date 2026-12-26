@@ -52,7 +52,7 @@
       elevation: 0.3,
       distance: wide ? 1.0 : Math.max(1.4, (560 / box.width) * 1.02),
       center: [0, 0, 0.17],
-      shift: wide ? [0.42, -0.04] : [0, -0.3],
+      shift: wide ? [0.42, -0.04] : [0, -0.24],
     });
     paintTable();
   };
