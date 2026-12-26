@@ -28,7 +28,7 @@ A robot has to know where it is, and every sensor that tells it so is wrong in i
   </div>
 </div>
 <div class="caption">
-  The drive through Boston. Orange is the GPS path, and blue is the path from the IMU alone. The IMU follows the first turns and then drifts away. Stops are played faster.
+  The drive through Boston. Orange is the GPS path, and blue is the path from the IMU alone. The IMU gets the shape of the drive right, but not its size. Stops are played faster.
 </div>
 
 ## 1. GPS driver
@@ -149,13 +149,15 @@ The fit gives a center of (-0.021, 0.221) gauss, half axes of 0.093 and 0.079 ga
 There are two ways to get the heading $$\psi$$:
 
 $$
-\psi_{\text{compass}} = \operatorname{atan2}(m'_y, m'_x), \qquad \psi_{\text{gyro}}(t) = \int_0^t \omega_z \, ds
+\psi_{\text{compass}} = \operatorname{atan2}(-m'_y, m'_x), \qquad \psi_{\text{gyro}}(t) = \int_0^t \omega_z \, ds
 $$
 
-The compass does not drift, but it is noisy. The gyro is smooth, but its small errors add up. A complementary filter takes the slow part of the compass, with a low-pass filter $$L$$ at 0.05 Hz, and the fast part of the gyro, with a high-pass filter $$H$$ at 0.0001 Hz:
+The z axis of the IMU points down, so the gyro counts turns to the right as positive. The minus sign makes the compass count the same way.
+
+The compass does not drift, but it is noisy. The gyro is smooth, but its small errors add up. A complementary filter takes the slow changes from the compass and the fast changes from the gyro. Both parts use the same low-pass filter $$L$$ with a cutoff of 0.0005 Hz, so together they add up to one full heading:
 
 $$
-\psi = 0.95 \, H(\psi_{\text{gyro}}) + 0.05 \, L(\psi_{\text{compass}})
+\psi = L(\psi_{\text{compass}}) + \left( \psi_{\text{gyro}} - L(\psi_{\text{gyro}}) \right)
 $$
 
 <div class="row justify-content-center">
@@ -164,7 +166,7 @@ $$
   </div>
 </div>
 <div class="caption">
-  The heading while driving. The combined heading follows the gyro closely.
+  The heading while driving. The combined heading is as smooth as the gyro, and the compass keeps it from drifting.
 </div>
 
 ### Step 3: Get the speed
@@ -201,17 +203,19 @@ $$
 E(t) = \int_0^t v \sin \psi \, ds, \qquad N(t) = \int_0^t v \cos \psi \, ds
 $$
 
-The IMU cannot know how it is mounted in the car. The path is therefore turned by a constant angle, so that the first straight road points the same way as in GPS. It is also scaled by a constant of about 0.71. Both values were chosen by hand to fit the start of the GPS path.
+The heading is counted clockwise from north. The compass is not exact enough for the start direction, so a constant angle is added to match the direction of GPS over the first 40 seconds of driving. From there on, the path uses only the IMU.
 
 ### Result
 
-The IMU path has the shape of the first two roads, and then it drifts away. Even there it is behind GPS, because its speed starts too low. The distance between the two at the same moment is 84 m after one minute, about 300 m after five minutes, and 827 m after 1,000 seconds. The distance does not grow evenly, because the paths cross again in between.
+The IMU measures a drive of about 3.8 km, and GPS measures 3.3 km. The distance between the two paths at the same moment is:
 
-There are clear reasons:
+| Median      | Largest     | At the end  |
+| ----------- | ----------- | ----------- |
+| about 135 m | about 315 m | about 155 m |
 
-- A small error in the heading turns every later part of the path. A wrong speed makes it too long or too short. Nothing corrects these errors later.
-- The compass was not flipped to turn in the same direction as the gyro. Its small weight of 0.05 limits the damage.
-- The speed starts 25 seconds later in the recording than the heading, and the two are added up without shifting them.
+The IMU path has the shape of the drive: every turn is there, and it even ends with the same small loop. The scale is off, because the speed is too low on the first road and too high on some later ones. Such errors stay in the path, because nothing corrects them afterwards.
+
+Two things make this result look better than it would be in a moving car. The cutoff of the filter was chosen by comparing with GPS on this same drive. The filters also run over the finished recording forwards and backwards, so they use data from the future.
 
 GPS has the opposite weakness: it does not drift, but it is slow and drops out near buildings. This is why the two are used together. My [Kalman filter project](/projects/11_project/) does this with a filter that corrects the IMU whenever GPS is available.
 
