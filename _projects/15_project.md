@@ -9,6 +9,8 @@ category: work
 clip: alexnet
 ---
 
+<a href="https://github.com/kumar-abhina/AlexNet-CIFAR10">GitHub</a>
+
 ## Overview
 
 This project builds AlexNet in PyTorch, layer by layer, and trains it from scratch to recognize the ten classes of CIFAR-10. It classifies **90.5%** of the 10,000 test images correctly.
