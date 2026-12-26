@@ -6,6 +6,7 @@ img: assets/Projects/Unitree_G1/thumbnail.gif
 tags: formatting math
 importance: 5
 category: work
+featured: 2
 ---
 
 ## Unitree G1 Humanoid Arm — Building a Full-Stack Manipulation Pipeline in Python

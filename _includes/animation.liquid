@@ -1,0 +1,31 @@
+{% comment %}
+  An interactive animation from assets/js/animations.js.
+  scene: kalman, hybrid, magnetometer, bundle, stitching or xarm
+  label: what the animation shows, for screen readers
+  legend: optional, "color:words" pairs separated by "|"; colors are blue, orange, green, ink
+  card: true for the small version on project cards, without controls
+{% endcomment %}
+<div
+  class="anim{% if include.card %} anim-card{% endif %}"
+  data-anim="{{ include.scene }}"
+  data-data="{{ '/assets/json/anim/' | relative_url }}"
+  data-images="{{ '/assets/img/anim/' | relative_url }}"
+>
+  <div class="anim-stage" role="img" aria-label="{{ include.label | escape }}"></div>
+  {% unless include.card %}
+    <div class="anim-bar">
+      <button type="button" class="anim-play">Play</button>
+      <input type="range" class="anim-seek" min="0" max="1000" value="0" aria-label="Position in the animation">
+      <span class="anim-read"></span>
+    </div>
+    {% if include.legend %}
+      <ul class="anim-legend">
+        {% assign entries = include.legend | split: '|' %}
+        {% for entry in entries %}
+          {% assign pair = entry | split: ':' %}
+          <li class="anim-key-{{ pair[0] | strip }}">{{ pair[1] | strip }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endunless %}
+</div>

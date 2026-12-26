@@ -1,0 +1,667 @@
+/*******************************************************************************
+ * Look of the site. The colors come from the xArm on the home page: cobalt and
+ * orange links on a deep blue. Archivo is a variable font, so headings use its
+ * wide cut and body text its normal cut.
+ ******************************************************************************/
+
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  --band: #17327f;
+  --band-text: #ffffff;
+  --band-soft: #c6d4f7;
+  --signal: #ffb054;
+  --stage: #ecf1f9;
+  --global-bg-color: #fbfcfe;
+  --global-text-color: #13213c;
+  --global-text-color-light: #56658a;
+  --global-theme-color: #2247d6;
+  --global-hover-color: #2247d6;
+  --global-divider-color: #d3dcea;
+  --global-card-bg-color: #fbfcfe;
+  --global-code-bg-color: #ecf1f9;
+}
+
+html[data-theme="dark"] {
+  --band: #1b3a94;
+  --stage: #16244a;
+  --global-bg-color: #0e1933;
+  --global-text-color: #e4ebf9;
+  --global-text-color-light: #a3b3d1;
+  --global-theme-color: #8fb0ff;
+  --global-hover-color: #8fb0ff;
+  --global-divider-color: #2b3f6b;
+  --global-card-bg-color: #0e1933;
+  --global-code-bg-color: #16244a;
+}
+
+// Pages cross-fade into each other in browsers that support it.
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+body {
+  overflow-x: clip;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: inherit;
+    font-stretch: 118%;
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+}
+
+// A full-width band of color behind a block that sits in the centered column.
+@mixin band {
+  background-color: var(--band);
+  color: var(--band-text);
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(0 -100vmax);
+}
+
+// The base styles set a text color on every element, so text on the band has to opt out.
+.hero,
+.navbar-brand,
+.post > .post-header,
+footer.sticky-bottom {
+  h1,
+  p,
+  span,
+  div {
+    color: inherit;
+  }
+}
+
+body > .container.mt-5 {
+  margin-top: 0 !important;
+}
+
+// Navigation
+
+.navbar {
+  background-color: var(--band);
+  border-bottom: 0;
+  opacity: 1;
+}
+
+.navbar.navbar-light {
+  .navbar-brand,
+  .navbar-nav .nav-item .nav-link {
+    color: var(--band-text);
+  }
+
+  .navbar-brand {
+    font-stretch: 118%;
+    font-weight: 700 !important;
+
+    .font-weight-bold {
+      font-weight: 700 !important;
+    }
+  }
+
+  .navbar-nav .nav-item .nav-link:hover,
+  .navbar-brand.social a:hover i::before {
+    color: var(--signal);
+  }
+
+  .navbar-nav .nav-item.active > .nav-link {
+    color: var(--band-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 7px;
+  }
+
+  .navbar-brand.social a i::before {
+    color: var(--band-text);
+  }
+}
+
+.navbar-toggler .icon-bar {
+  background-color: var(--band-text);
+}
+
+#light-toggle,
+#search-toggle {
+  color: var(--band-text);
+
+  &:hover {
+    color: var(--signal);
+  }
+}
+
+// Page headers
+
+.post > .post-header {
+  @include band;
+  padding: 3.5rem 0 2.5rem;
+  margin-bottom: 2.5rem;
+
+  .post-title {
+    max-width: 22ch;
+    margin-bottom: 0.75rem;
+    font-size: clamp(2rem, 1.3rem + 3vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.06;
+    color: inherit;
+  }
+
+  .post-description,
+  .post-meta,
+  .post-tags {
+    max-width: 60ch;
+    margin-bottom: 0;
+    color: var(--band-soft);
+    font-size: 1.125rem;
+
+    a {
+      color: inherit;
+    }
+  }
+
+  // The link to the PDF on the CV page
+  .post-title .float-right {
+    color: var(--band-text);
+  }
+}
+
+// Text in articles
+
+.post article {
+  > p,
+  > ul,
+  > ol {
+    max-width: 72ch;
+  }
+
+  > p a,
+  li a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  > h2 {
+    margin: 3.5rem 0 1rem;
+    font-size: 1.75rem;
+  }
+
+  > h3 {
+    margin: 2.25rem 0 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  // Wide formulas and tables scroll on their own instead of widening the page.
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  > table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  img.z-depth-1,
+  video.z-depth-1 {
+    box-shadow: none !important;
+  }
+}
+
+.caption {
+  max-width: 68ch;
+  margin: 0.5rem auto 2rem;
+  color: var(--global-text-color-light);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+// Home page
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: min(calc(100svh - 56px), 46rem);
+  margin: 0 calc(50% - 50vw);
+  padding: 2.5rem max(1.25rem, calc(50vw - #{$max-content-width} / 2 + 15px)) 4rem;
+  overflow: hidden;
+  background-color: var(--band);
+  color: var(--band-text);
+  touch-action: pan-y;
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  &.is-ready canvas {
+    opacity: 1;
+  }
+
+  h1 {
+    position: relative;
+    margin: 0;
+    font-size: clamp(3.25rem, 1.2rem + 8.6vw, 7rem);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+    color: inherit;
+
+    span {
+      display: block;
+    }
+  }
+
+  p.hero-line {
+    position: relative;
+    margin: 1.25rem 0 1.5rem;
+    color: var(--band-soft);
+    font-size: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
+  }
+
+  .hero-links {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+
+    a {
+      padding: 0.6rem 1.2rem;
+      border: 2px solid var(--band-text);
+      border-radius: 4px;
+      color: var(--band-text);
+      font-weight: 600;
+      text-decoration: none;
+
+      &:first-child,
+      &:hover {
+        background-color: var(--band-text);
+        color: var(--band);
+      }
+    }
+  }
+
+  p.hero-hint {
+    position: absolute;
+    right: max(1.25rem, calc(50vw - #{$max-content-width} / 2 + 15px));
+    bottom: 1rem;
+    left: max(1.25rem, calc(50vw - #{$max-content-width} / 2 + 15px));
+    display: none;
+    align-items: baseline;
+    gap: 1rem;
+    margin: 0;
+    color: var(--band-soft);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  &.is-ready .hero-hint {
+    display: flex;
+  }
+
+  .hero-pause {
+    flex: none;
+    margin-left: auto;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--band-soft);
+    border-radius: 4px;
+    background: var(--band);
+    color: var(--band-text);
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero {
+    justify-content: center;
+  }
+}
+
+.home {
+  > h2 {
+    margin: 4rem 0 1.5rem;
+    font-size: 2rem;
+
+    a {
+      color: inherit;
+    }
+  }
+
+  .about {
+    display: grid;
+    gap: 2rem;
+    padding-top: 3.5rem;
+
+    > .about-text > p:first-child {
+      font-size: 1.25rem;
+      line-height: 1.55;
+    }
+
+    .profile {
+      width: auto;
+      margin: 0;
+
+      img {
+        box-shadow: none !important;
+      }
+
+      .more-info {
+        margin-top: 0.75rem;
+        color: var(--global-text-color-light);
+        font-family: inherit;
+        font-size: 0.9375rem;
+
+        p {
+          margin: 0;
+        }
+      }
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .home .about {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: 3.5rem;
+  }
+}
+
+.publications h2.bibliography {
+  color: var(--global-text-color);
+  text-align: left;
+}
+
+.publications ol.bibliography li .links a.btn {
+  border-radius: 4px;
+  font-size: 0.875rem;
+  text-transform: none;
+}
+
+// Project overview
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 2.5rem 1.75rem;
+}
+
+.project-card {
+  display: block;
+  color: var(--global-text-color);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--global-text-color);
+    text-decoration: none;
+
+    h2,
+    h3 {
+      text-decoration: underline;
+      text-decoration-color: var(--global-theme-color);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 4px;
+    }
+  }
+
+  .project-picture {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    border-radius: 6px;
+    background-color: var(--stage);
+
+    figure,
+    picture {
+      display: block;
+      height: 100%;
+      margin: 0;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  h2,
+  h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.1875rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--global-text-color-light);
+    font-size: 0.9688rem;
+    line-height: 1.5;
+  }
+}
+
+@media (min-width: 640px) {
+  .project-grid .project-card.is-wide {
+    display: flex;
+    grid-column: span 2;
+    flex-direction: column;
+
+    .project-picture {
+      flex: 1;
+      aspect-ratio: auto;
+      min-height: 16rem;
+    }
+
+    h2,
+    h3 {
+      font-size: 1.625rem;
+    }
+  }
+}
+
+// Animations (assets/js/animations.js)
+
+.anim {
+  margin: 1.75rem 0 0.75rem;
+
+  .anim-stage {
+    position: relative;
+    width: 100%;
+    max-height: 72svh;
+    overflow: hidden;
+    border-radius: 6px;
+    background-color: var(--stage);
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  .anim-photo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 900px;
+    max-width: none;
+    height: 675px;
+    transform-origin: 0 0;
+    mask-image: linear-gradient(90deg, transparent, #000 var(--fade, 0%));
+  }
+
+  // Every photo fades out on the side that lies over its neighbor.
+  .anim-photo-1,
+  .anim-photo-2 {
+    mask-image: linear-gradient(270deg, transparent, #000 var(--fade, 0%));
+  }
+
+  .anim-photo-3 {
+    mask-image: none;
+  }
+
+  .anim-photo-2,
+  .anim-photo-4 {
+    z-index: 1;
+  }
+
+  .anim-photo-1,
+  .anim-photo-5 {
+    z-index: 2;
+  }
+
+  .anim-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .anim-play {
+    min-width: 5.5rem;
+    padding: 0.45rem 0.9rem;
+    border: 0;
+    border-radius: 4px;
+    background-color: var(--global-theme-color);
+    color: var(--global-bg-color);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .anim-seek {
+    flex: 1 1 8rem;
+    min-width: 0;
+    height: 2rem;
+    accent-color: var(--global-theme-color);
+  }
+
+  .anim-read {
+    flex: 1 1 100%;
+    min-height: 1.6em;
+    font-size: 0.9688rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+
+  .anim-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    color: var(--global-text-color-light);
+    font-size: 0.9375rem;
+    list-style: none;
+
+    li::before {
+      content: "";
+      display: inline-block;
+      width: 0.8rem;
+      height: 0.8rem;
+      margin-right: 0.45rem;
+      border-radius: 2px;
+      background-color: var(--key);
+      vertical-align: -0.05rem;
+    }
+  }
+
+  .anim-key-blue {
+    --key: #2247d6;
+  }
+
+  .anim-key-orange {
+    --key: #d9660a;
+  }
+
+  .anim-key-green {
+    --key: #0b8f6a;
+  }
+
+  .anim-key-ink {
+    --key: var(--global-text-color);
+  }
+
+  &.anim-card {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+
+    &.is-ready {
+      opacity: 1;
+    }
+
+    .anim-stage {
+      height: 100%;
+    }
+  }
+}
+
+html[data-theme="dark"] .anim {
+  .anim-key-blue {
+    --key: #8fb0ff;
+  }
+
+  .anim-key-orange {
+    --key: #ff9d3c;
+  }
+
+  .anim-key-green {
+    --key: #3ecf9f;
+  }
+}
+
+// Footer
+
+footer.sticky-bottom {
+  margin-top: 5rem !important;
+  padding: 2rem 0;
+  border-top: 0;
+  background-color: var(--band);
+  color: var(--band-soft);
+
+  a {
+    color: var(--band-text);
+  }
+}

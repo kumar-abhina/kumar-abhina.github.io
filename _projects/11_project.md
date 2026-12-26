@@ -6,6 +6,9 @@ img: assets/Projects/Kalman_filter/EKF.png
 tags: formatting math
 importance: 2
 category: work
+anim: kalman
+featured: 1
+animations: true
 ---
 
 <a href="https://github.com/kumar-abhina/Pose-Estimation-using-Kalman-Filters">GitHub</a>
@@ -27,6 +30,12 @@ The data is a 51-minute recording of a real drive. GPS is missing for 22% of the
 </div>
 <div class="caption">
   The EKF (red), the GPS fixes (green) and the car's own GPS (yellow), which serves as the reference.
+</div>
+
+{% include animation.liquid scene="kalman" label="Replay of the drive on a map: the position estimated with wheel speed stays on the road, and the one without it leaves the map in the long GPS outage" legend="blue:EKF with wheel speed|orange:EKF without wheel speed|green:GPS fixes|ink:Rejected fixes, marked with a cross" %}
+
+<div class="caption">
+  The recorded drive, replayed from the output of the filter at one position per second. The circle is one standard deviation of the position. The 462 seconds without GPS play more slowly than the rest.
 </div>
 
 ## Results

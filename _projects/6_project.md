@@ -6,6 +6,7 @@ tags: imitation learning, interaction warping, shape warping, robotics
 img: assets/Publication/biza23oneshot.gif
 importance: 6
 category: work
+featured: 5
 ---
 
 This page follows our CoRL 2023 paper: [PMLR](https://proceedings.mlr.press/v229/biza23a.html), [arXiv](https://arxiv.org/abs/2306.12392), [project website](https://shapewarping.github.io), [code](https://github.com/ondrejbiza/shapewarping). Figure, section, equation and reference numbers are those of the paper.

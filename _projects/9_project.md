@@ -6,6 +6,8 @@ img: assets/Projects/Xarm/circle_3d.png
 tags: formatting math
 importance: 7
 category: work
+anim: xarm
+animations: true
 ---
 
 <a href="https://github.com/kumar-abhina/Xarm-controller">GitHub</a>
@@ -97,6 +99,12 @@ The solver stops when the error is below 0.1 mm, or after 100 iterations. The da
 </div>
 
 The target has 3 values and the arm has 5 joints, so many solutions exist. Starting from the current joint angles gives a solution close to the current pose. The orientation of the gripper is not controlled.
+
+{% include animation.liquid scene="xarm" label="A 3D model of the arm moves its tip around a circle" %}
+
+<div class="caption">
+  The solver above, running in your browser on the joint offsets and limits of the package. The tip follows a circle with a radius of 4 cm. 3D model by David M. Klee, from <a href="https://github.com/dmklee/nuro-arm">nuro-arm</a>.
+</div>
 
 ## Smooth trajectories
 
