@@ -9,6 +9,8 @@ category: work
 clip: unet
 ---
 
+<a href="https://github.com/kumar-abhina/U-Net-PyTorch">GitHub</a>
+
 ## Overview
 
 This project builds a U-Net in PyTorch and trains it to separate a material, such as wood, leather or glass, from the background of a photo. The result is a mask: for every pixel, the network decides whether it belongs to the material.

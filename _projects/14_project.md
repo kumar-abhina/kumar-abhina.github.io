@@ -9,6 +9,8 @@ category: work
 clip: icp
 ---
 
+<a href="https://github.com/kumar-abhina/ICP-Point-Cloud-Alignment">GitHub</a>
+
 ## Overview
 
 This project lines up two 3D point clouds of the same object with the iterative closest point (ICP) algorithm. The object is a bunny, and each cloud has 5,750 points. The code is written with NumPy. SciPy is only used to find nearest neighbors.
