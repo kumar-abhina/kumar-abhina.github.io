@@ -19,23 +19,53 @@ The project is based on this paper:
 
 <div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/underwater_mosaic/mosaic.jpg" title="Mosaic of 28 photos" alt="Gray mosaic of the seafloor with a pile of about twenty amphoras" class="img-fluid rounded z-depth-1" zoomable=true %}
+    {% include video.liquid path="assets/Projects/underwater_mosaic/build.mp4" class="img-fluid rounded z-depth-1" controls=true autoplay=true muted=true loop=true %}
   </div>
 </div>
 <div class="caption">
-  28 photos in one mosaic.
+  The mosaic forms from the 28 photos: placed one after another, linked, and moved into place by the factor graph.
 </div>
 
-## How it works
+## Step 1: The photos
 
-1. **Prepare the photos.** CLAHE raises the local contrast, because the light of the vehicle is uneven and the water removes contrast.
-2. **Find and match points.** SIFT finds keypoints, and only the strongest one within 3 pixels is kept. Each photo is compared with every other photo, and the ratio test drops unclear matches.
-3. **Remove wrong matches.** RANSAC finds the motion that most matches agree on.
-4. **Build the pose graph.** Every photo gets a pose, and every pair with enough matches adds a link.
-5. **Optimize.** GTSAM finds the poses that fit all links best.
-6. **Blend.** All photos are drawn onto one canvas.
+The vehicle flew over the wreck in four lines and took 28 photos that overlap. They are numbered in the order of the survey.
 
-## Motion between two photos
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/underwater_mosaic/photos.jpg" title="The 28 photos" alt="The 28 gray photos of the seafloor in four rows, with numbers" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+</div>
+<div class="caption">
+  The 28 photos.
+</div>
+
+## Step 2: Find features
+
+The light of the vehicle is uneven, and the water removes contrast. CLAHE raises the local contrast first. SIFT then finds keypoints, and only the strongest one within 3 pixels is kept.
+
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/underwater_mosaic/features.jpg" title="Features in one photo" alt="Photo 15 as taken, with more contrast, and with 2129 keypoints" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+</div>
+<div class="caption">
+  Photo 15 as taken, after CLAHE, and with its keypoints.
+</div>
+
+## Step 3: Match the features
+
+Each photo is compared with every other photo. For each keypoint, the ratio test compares the best match with the second best one. It keeps the match only if its distance is clearly smaller, below 0.8 times the second distance. Some of the remaining matches are still wrong.
+
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include video.liquid path="assets/Projects/underwater_mosaic/matching.mp4" class="img-fluid rounded z-depth-1" controls=true autoplay=true muted=true loop=true %}
+  </div>
+</div>
+<div class="caption">
+  From keypoints to a pair of aligned photos, with the real matches between photos 14 and 16.
+</div>
+
+## Step 4: Remove wrong matches
 
 The camera looks straight down from a nearly constant height. The motion between two photos is then a shift $$\mathbf{t}$$, a turn $$\theta$$ and a scale $$s$$. A point $$\mathbf{p}'$$ in the second photo appears in the first one at:
 
@@ -54,9 +84,22 @@ These are four unknowns, and each match gives two equations, so two matches are 
   Matches between photos 14 and 16. RANSAC keeps 33 of 69.
 </div>
 
-## Pose graph
+## Step 5: Place the photos one after another
 
-Placing the photos one after another lets small errors add up. The pose graph uses all links at once, including the ones between the survey lines.
+Each photo is placed with its link to the photo before it. The small errors of these links add up along the way. Where two survey lines meet, the photos no longer fit, and some amphoras appear twice.
+
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/underwater_mosaic/mosaic_before.jpg" title="Mosaic before refinement" alt="Mosaic of the seafloor in which some amphoras have a double outline" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+</div>
+<div class="caption">
+  All 28 photos, placed one after another.
+</div>
+
+## Step 6: Refine with a factor graph
+
+The factor graph uses all 101 links at once, including the ones between the survey lines. Every photo is a variable, and every link is a factor that pulls two photos toward the motion measured between them.
 
 Each photo $$i$$ gets a pose $$\mathbf{x}_i = (x_i, y_i, \theta_i)$$, measured at its center. Each link $$\mathbf{z}_{ij}$$ is the measured motion between two photos. The error of a link is the difference between the motion that the poses predict and the measured one:
 
@@ -77,19 +120,30 @@ $$
 \rho(r) = \begin{cases} \frac{1}{2} r^2 & r \le k \\ k \left( r - \frac{1}{2} k \right) & r > k \end{cases}
 $$
 
+Nearly all of the change happens in the first two iterations.
+
 <div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/underwater_mosaic/pose_graph.png" title="Pose graph" alt="Pose graph with 28 numbered photos in four columns, joined by links" class="img-fluid rounded z-depth-1" zoomable=true %}
-  </div>
-  <div class="col-sm mt-3 mt-md-0">
-    {% include video.liquid path="assets/img/thumbs/mosaic.mp4" class="img-fluid rounded z-depth-1" controls=true autoplay=true muted=true loop=true %}
+    {% include figure.liquid path="assets/Projects/underwater_mosaic/pose_graph.png" title="Factor graph before and after optimization" alt="Two graphs of the 28 photos; most links between the survey lines have a large error before optimization and a small one after it" class="img-fluid rounded z-depth-1" zoomable=true %}
   </div>
 </div>
 <div class="caption">
-  Left: the 28 photos and the 101 links between them. Right: the finished mosaic uncovered in the order of the survey. The photo outlines are approximate.
+  The 28 photos and their 101 links. The color shows how badly each link fits.
 </div>
 
-## Blending
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/underwater_mosaic/detail_before.jpg" title="Detail before refinement" alt="Amphoras with a double outline" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/underwater_mosaic/detail_after.jpg" title="Detail after refinement" alt="The same amphoras with a single outline" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+</div>
+<div class="caption">
+  A detail before (left) and after (right) the refinement. The large amphora at the top has a double edge at first.
+</div>
+
+## Step 7: Blend
 
 The slow change of brightness in each photo is removed first. Each pixel of the mosaic $$M$$ is then a weighted mean of all photos $$I_i$$ that show it:
 
@@ -99,21 +153,31 @@ $$
 
 The weight $$w_i$$ falls from the center of a photo to its edges, which hides the seams.
 
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/underwater_mosaic/mosaic.jpg" title="Finished mosaic" alt="Gray mosaic of the seafloor with a pile of about twenty amphoras" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+</div>
+<div class="caption">
+  The finished mosaic of 28 photos.
+</div>
+
 ## Results
 
 The error is the distance in the mosaic between two matched points that should lie on top of each other. It is measured over all 101 links:
 
-|                                 | Median | RMS    | 95% of the matches are below |
-| ------------------------------- | ------ | ------ | ---------------------------- |
-| Photos placed one after another | 3.0 px | 8.0 px | 16.4 px                      |
-| After pose graph optimization   | 3.2 px | 5.2 px | 11.0 px                      |
+|                                 | Median | RMS     | 95% of the matches are below |
+| ------------------------------- | ------ | ------- | ---------------------------- |
+| Photos placed one after another | 3.0 px | 19.9 px | 48.2 px                      |
+| After pose graph optimization   | 3.2 px | 5.3 px  | 11.0 px                      |
 
-The largest errors shrink by about a third, while the median hardly changes.
+The large errors shrink to about a quarter. The median hardly changes, because most matches belong to neighboring photos, which fit well from the start.
 
 ## Limitations
 
 - **The seafloor is treated as flat.** Tall objects look different from each position, so some amphoras are slightly blurred.
 - **Each photo only moves and turns.** Differences in height and tilt between photos are not corrected.
+- **A few links still fit badly.** The link between photos 8 and 20 keeps a median error of 30 pixels. The Huber loss limits its effect.
 - **The settings fit this survey.** Photos with large turns or changes of height need other limits.
 
 ## Photo credit
