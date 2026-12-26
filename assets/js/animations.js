@@ -495,6 +495,299 @@
     },
   };
 
+  // ---------------------------------------------------------------- Convolutional network
+  const bytesOf = (b64) => Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const blend = (a, b, t) => a.map((v, i) => Math.round(mix(v, b[i], t)));
+  const portrait = () => window.innerWidth < 640;
+  const STAGE = { light: "#ecf1f9", dark: "#16244a" };
+  const stageColor = () => STAGE[document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
+  // Maps are painted once per theme, one canvas pixel per cell, and scaled up without smoothing.
+  const paint = (w, h, color) => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
+    const g = canvas.getContext("2d");
+    const image = g.createImageData(w, h);
+    for (let i = 0; i < w * h; i++) image.data.set([...color(i), 255], 4 * i);
+    g.putImageData(image, 0, 0);
+    return canvas;
+  };
+  const place = (g, picture, x, y, w, h) => {
+    g.imageSmoothingEnabled = false;
+    g.drawImage(picture, x, y, w, h);
+  };
+  // Negative values go to orange, positive ones to blue.
+  const signed = (v, most, c, zero) => blend(zero, rgb(v < 0 ? c.orange : c.blue), Math.min(1, Math.abs(v) / most));
+  const frame = (g, x, y, w, h, color, width) => {
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.strokeRect(x, y, w, h);
+  };
+
+  const convolution = {
+    seconds: 24,
+    get aspect() {
+      return portrait() ? 0.98 : 1.9;
+    },
+    prepare(d) {
+      const { n, k, pad } = d;
+      const input = Array.from(bytesOf(d.img), (v) => v / 255 - 0.5); // the same scaling as in training
+      const at = (r, c) => (r < 0 || c < 0 || r >= n || c >= n ? 0 : input[r * n + c]);
+      const patches = [];
+      const out = [];
+      for (let i = 0; i < n * n; i++) {
+        const patch = d.w.map((_, j) => at(Math.floor(i / n) - pad + Math.floor(j / k), (i % n) - pad + (j % k)));
+        patches.push(patch);
+        out.push(patch.reduce((sum, v, j) => sum + v * d.w[j], d.b));
+      }
+      return { ...d, input, patches, out, most: Math.max(...out.map(Math.abs)), wmost: Math.max(...d.w.map(Math.abs)) };
+    },
+    // Quick over the empty rows at the top, slow across one row through the digit, then quick again.
+    index(d, p) {
+      const slow = 11 * d.n + 6;
+      const s = p < 0.2 ? (p / 0.2) * slow : p < 0.65 ? slow + ((p - 0.2) / 0.45) * 17 : slow + 17 + ((p - 0.65) / 0.33) * (d.n * d.n - slow - 17);
+      return Math.min(d.n * d.n - 1, Math.floor(s));
+    },
+    draw(g, W, H, p, c, d, u) {
+      const { n, k, pad } = d;
+      const i = this.index(d, p);
+      const zero = rgb(stageColor());
+      const key = c.blue;
+      if (d.key !== key) {
+        d.key = key;
+        d.inputMap = paint(n, n, (j) => Array(3).fill(Math.round((d.input[j] + 0.5) * 255)));
+        d.filterMap = paint(k, k, (j) => signed(d.w[j], d.wmost, c, zero));
+        d.outMap = paint(n, n, (j) => signed(d.out[j], d.most, c, zero));
+      }
+      const tall = W / H < 1.3;
+      const gap = 14 * u;
+      const label = 22 * u;
+      const big = tall ? (W - 3 * gap) / 2 : Math.min(H - 2 * gap - label, (W - 6 * gap) * 0.375);
+      const small = tall
+        ? Math.min((W - 6 * gap) / 3, H - big - 2 * label - 4 * gap)
+        : Math.min((H - 3 * label - 4 * gap) / 3, W - 2 * big - 8 * gap);
+      const left = tall ? gap : (W - 2 * big - small - 6 * gap) / 2;
+      const top = tall ? gap + label : (H - big - label) / 2 + label;
+      const right = tall ? 2 * gap + big : left + big + small + 6 * gap;
+      const size = 14 * u;
+      const cell = big / n;
+      text(g, "Input", left, top - 7 * u, c.ink, size);
+      place(g, d.inputMap, left, top, big, big);
+      text(g, "Output", right, top - 7 * u, c.ink, size);
+      const row = Math.floor(i / n);
+      const col = i % n;
+      place(g, d.outMap, right, top, big, big);
+      g.fillStyle = stageColor();
+      g.fillRect(right + (col + 1) * cell, top + row * cell, (n - col - 1) * cell, cell);
+      g.fillRect(right, top + (row + 1) * cell, big, (n - row - 1) * cell);
+      frame(g, right, top, big, big, c.wall, 1.5 * u);
+      g.save();
+      g.beginPath();
+      g.rect(left, top, big, big);
+      g.clip();
+      frame(g, left + (col - pad) * cell, top + (row - pad) * cell, k * cell, k * cell, c.orange, 3 * u);
+      g.restore();
+      frame(g, right + col * cell, top + row * cell, cell, cell, c.orange, 2.5 * u);
+
+      const patch = d.patches[i];
+      const products = patch.map((v, j) => v * d.w[j]);
+      const pictures = [
+        ["Patch", paint(k, k, (j) => Array(3).fill(Math.round((patch[j] + 0.5) * 255)))],
+        ["Filter", d.filterMap],
+        ["Products", paint(k, k, (j) => signed(products[j], d.wmost / 2, c, zero))],
+      ];
+      pictures.forEach(([name, picture], j) => {
+        const x = tall ? (W - 3 * small - 4 * gap) / 2 + j * (small + 2 * gap) : left + big + 3 * gap;
+        const y = tall ? top + big + gap + label : (H - 3 * small - 2 * (label + gap) - label) / 2 + label + j * (small + label + gap);
+        place(g, picture, x, y, small, small);
+        frame(g, x, y, small, small, j ? c.wall : c.orange, (j ? 1.5 : 3) * u);
+        text(g, name, x, y - 7 * u, c.ink, size);
+        if (tall && j) text(g, j === 1 ? "×" : "=", x - gap, y + small / 2 + 6 * u, c.ink, 20 * u, "center");
+        if (!tall && j) text(g, j === 1 ? "×" : "=", x + small, y - 7 * u, c.ink, 20 * u, "right");
+      });
+    },
+    read(p, d) {
+      if (p >= 1) return `Done: ${d.out.length} positions, one output pixel each`;
+      const i = this.index(d, p);
+      const f = (v) => v.toFixed(2).replace("-", "−");
+      return `Row ${Math.floor(i / d.n) + 1}, column ${(i % d.n) + 1}: sum of 25 products ${f(d.out[i] - d.b)}, plus bias ${f(d.b)}, gives ${f(
+        d.out[i]
+      )}`;
+    },
+  };
+
+  // One image on its way through a trained network, one layer after the other.
+  const network = {
+    seconds: 20,
+    get aspect() {
+      return portrait() ? 0.86 : 1.75;
+    },
+    prepare: (d) => ({ ...d, stages: d.stages.map((s) => ({ ...s, bytes: bytesOf(s.d) })), pixels: bytesOf(d.img) }),
+    where(d, p) {
+      const s = Math.min(p, 0.9999) * (d.stages.length + 2);
+      return [Math.floor(s), s % 1];
+    },
+    draw(g, W, H, p, c, d, u) {
+      if (d.key !== c.blue) {
+        d.key = c.blue;
+        const from = rgb(stageColor()).map((v) => Math.min(255, v + 10));
+        const to = rgb(c.blue);
+        d.picture = paint(d.size, d.size, (i) => (d.rgb ? [...d.pixels.slice(3 * i, 3 * i + 3)] : Array(3).fill(d.pixels[i])));
+        d.stages.forEach((s) => {
+          const [count, h, w] = s.shape;
+          s.maps = Array.from({ length: count }, (_, m) => paint(w, h, (i) => blend(from, to, s.bytes[m * w * h + i] / 255)));
+        });
+      }
+      const [i, t] = this.where(d, p);
+      const gap = 14 * u;
+      const thumb = i === 0 ? 0 : 58 * u;
+      const top = gap + Math.max(thumb, 44 * u) + gap;
+      const area = { x: gap, y: top, w: W - 2 * gap, h: H - top - gap };
+      const title =
+        i === 0
+          ? ["Input image", `${d.size} × ${d.size} pixels`]
+          : i > d.stages.length
+            ? ["Softmax", "10 probabilities"]
+            : [d.stages[i - 1].title, d.stages[i - 1].note];
+      const x = gap + (thumb ? thumb + gap : 0);
+      if (thumb) place(g, d.picture, gap, gap, thumb, thumb);
+      text(g, title[0], x, gap + 20 * u, c.ink, 19 * u);
+      text(g, title[1], x, gap + 42 * u, c.soft, 14 * u);
+      if (i === 0) {
+        const s = Math.min(area.w, area.h);
+        place(g, d.picture, (W - s) / 2, top, s, s);
+      } else if (i <= d.stages.length) {
+        const { maps, shape } = d.stages[i - 1];
+        const [count, h, w] = shape;
+        let best = { s: 0 };
+        for (let cols = 1; cols <= count; cols++) {
+          const rows = Math.ceil(count / cols);
+          const s = Math.min((area.w - (cols - 1) * 5 * u) / cols, ((area.h - (rows - 1) * 5 * u) / rows) * (w / h));
+          if (s > best.s) best = { s, cols, rows };
+        }
+        const sh = (best.s * h) / w;
+        const ox = (W - best.cols * best.s - (best.cols - 1) * 5 * u) / 2;
+        maps.forEach((map, m) => {
+          g.globalAlpha = p >= 1 ? 1 : ease(clamp(t * 2.6 - (1.4 * m) / count));
+          place(g, map, ox + (m % best.cols) * (best.s + 5 * u), top + Math.floor(m / best.cols) * (sh + 5 * u), best.s, sh);
+        });
+        g.globalAlpha = 1;
+      } else {
+        const grow = ease(clamp(t * 1.8));
+        const step = area.h / 10;
+        const start = gap + (d.rgb ? 74 : 26) * u;
+        d.p.forEach((v, k) => {
+          const y = top + k * step;
+          const w = (W - start - 70 * u) * v * grow;
+          text(g, d.classes[k], start - 10 * u, y + step / 2 + 5 * u, c.ink, 14 * u, "right");
+          g.fillStyle = k === d.y ? c.blue : c.wall;
+          g.fillRect(start, y + step * 0.18, Math.max(2 * u, w), step * 0.64);
+          text(g, `${(100 * v).toFixed(1)}%`, start + Math.max(2 * u, w) + 8 * u, y + step / 2 + 5 * u, c.ink, 14 * u);
+        });
+      }
+    },
+    read(p, d) {
+      const [i] = this.where(d, p);
+      if (i === 0) return "The image goes in";
+      if (i <= d.stages.length) return `Layer output ${i} of ${d.stages.length}`;
+      const best = d.p.indexOf(Math.max(...d.p));
+      return `The network says "${d.classes[best]}" with ${(100 * d.p[best]).toFixed(1)}%. The label is "${d.classes[d.y]}".`;
+    },
+  };
+
+  // The recorded training run on the loss surface, with the first filters below.
+  const descent = {
+    seconds: 18,
+    get aspect() {
+      return portrait() ? 0.95 : 1.7;
+    },
+    prepare(d) {
+      const logs = d.z.flat().map((v) => Math.log(v));
+      return { ...d, logs, low: Math.min(...logs), high: Math.max(...logs), most: 300 };
+    },
+    where(d, p) {
+      const s = phase(p, 0.03, 0.97) * (d.path.length - 1);
+      const i = Math.min(d.path.length - 2, Math.floor(s));
+      return [i, s - i];
+    },
+    draw(g, W, H, p, c, d, u) {
+      const [i, t] = this.where(d, p);
+      const gap = 14 * u;
+      const small = Math.min(64 * u, (W - 2 * gap - 7 * 6 * u) / 8);
+      const h = H - small - 3 * gap - 20 * u;
+      if (d.key !== `${c.blue}${W}x${H}`) {
+        d.key = `${c.blue}${W}x${H}`;
+        const low = rgb(stageColor());
+        const high = rgb(c.pale);
+        const cells = paint(d.nx, d.ny, (j) => {
+          const row = d.ny - 1 - Math.floor(j / d.nx);
+          return blend(low, high, (d.logs[row * d.nx + (j % d.nx)] - d.low) / (d.high - d.low));
+        });
+        // Bands of equal loss, from the surface scaled up smoothly.
+        d.surface = Object.assign(document.createElement("canvas"), { width: W, height: Math.round(h) });
+        const s = d.surface.getContext("2d");
+        s.imageSmoothingQuality = "high";
+        s.drawImage(cells, 0.5, 0.5, d.nx - 1, d.ny - 1, 0, 0, W, h);
+        s.strokeStyle = c.wall;
+        s.lineWidth = u;
+        [0.03, 0.05, 0.1, 0.2, 0.4, 0.8, 1.4, 2, 2.6].forEach((level) => this.contour(s, d, Math.log(level), W, h));
+      }
+      g.drawImage(d.surface, 0, 0);
+      const at = ([x, y]) => [((x - d.x[0]) / (d.x[1] - d.x[0])) * W, h - ((y - d.y[0]) / (d.y[1] - d.y[0])) * h];
+      const now = d.path[i].map((v, k) => mix(v, d.path[i + 1][k], t));
+      line(g, [...d.path.slice(0, i + 1), now].map(at), c.orange, 3.5 * u);
+      d.path.slice(0, i + 1).forEach((q) => dot(g, ...at(q), 3.5 * u, c.orange));
+      dot(g, ...at(now), 8 * u, c.ink);
+      const start = at(d.path[0]);
+      const end = at(d.path[d.path.length - 1]);
+      text(g, "Random start", start[0] - 6 * u, start[1] + 26 * u, c.ink, 14 * u);
+      text(g, "Trained", end[0], end[1] + 26 * u, c.ink, 14 * u, "center");
+      text(g, "Eight first-layer filters at this step", gap, h + gap + 12 * u, c.ink, 14 * u);
+      const zero = rgb(stageColor());
+      d.filters[i].forEach((f, k) => {
+        const next = d.filters[i + 1][k];
+        const picture = paint(5, 5, (j) => signed(mix(f[j], next[j], t), d.most, c, zero));
+        const x = gap + k * (small + 6 * u);
+        place(g, picture, x, h + 2 * gap + 12 * u, small, small);
+        frame(g, x, h + 2 * gap + 12 * u, small, small, c.wall, u);
+      });
+    },
+    // Marching squares: the line where the surface crosses one level.
+    contour(s, d, level, W, h) {
+      const z = (a, b) => d.logs[b * d.nx + a];
+      const at = (a, b) => [(a / (d.nx - 1)) * W, h - (b / (d.ny - 1)) * h];
+      s.beginPath();
+      for (let b = 0; b < d.ny - 1; b++) {
+        for (let a = 0; a < d.nx - 1; a++) {
+          const corners = [
+            [a, b],
+            [a + 1, b],
+            [a + 1, b + 1],
+            [a, b + 1],
+          ];
+          const cuts = [];
+          corners.forEach((q, k) => {
+            const r = corners[(k + 1) % 4];
+            const [v, w] = [z(...q), z(...r)];
+            if (v < level !== w < level) {
+              const f = (level - v) / (w - v);
+              cuts.push(at(mix(q[0], r[0], f), mix(q[1], r[1], f)));
+            }
+          });
+          for (let k = 0; k + 1 < cuts.length; k += 2) {
+            s.moveTo(...cuts[k]);
+            s.lineTo(...cuts[k + 1]);
+          }
+        }
+      }
+      s.stroke();
+    },
+    read(p, d) {
+      const [i, t] = this.where(d, p);
+      const k = t > 0.999 ? i + 1 : i;
+      return `Step ${d.steps[k].toLocaleString("en")}: test loss ${d.loss[k].toFixed(2)}, ${d.acc[k].toFixed(1)}% of the test digits right`;
+    },
+  };
+
   const SCENES = {
     kalman: [kalman, "kalman_drive.json"],
     hybrid: [hybrid, "hybrid_astar.json"],
@@ -502,6 +795,10 @@
     bundle: [bundle, "bundle_adjustment.json"],
     stitching: [stitching],
     xarm: [xarm],
+    convolution: [convolution, "cnn_convolution.json"],
+    mnist: [network, "cnn_mnist.json"],
+    cifar: [network, "cnn_cifar.json"],
+    descent: [descent, "cnn_descent.json"],
   };
 
   class Player {
