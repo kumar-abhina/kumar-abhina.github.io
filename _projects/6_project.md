@@ -18,20 +18,23 @@ This page follows our CoRL 2023 paper: [PMLR](https://proceedings.mlr.press/v229
 
 # Introduction
 
-In one-shot imitation learning, we are given a single demonstration of a desired manipulation behavior and we must find a policy that can reproduce the behavior in different situations. A classic example is the *Mug Tree* task, where a robot must grasp a mug and hang it on a tree by its handle. Given a single demonstration of grasping a mug and hanging it on a tree (top row of Figure 1), we want to obtain a policy that can successfully generalize across objects and poses (e.g. differently-shaped mugs and trees, as shown in the bottom row of Figure 1). This presents two key challenges:
+In one-shot imitation learning, we are given a single demonstration of a desired manipulation behavior and we must find a policy that can reproduce the behavior in different situations. A classic example is the _Mug Tree_ task, where a robot must grasp a mug and hang it on a tree by its handle. Given a single demonstration of grasping a mug and hanging it on a tree (top row of Figure 1), we want to obtain a policy that can successfully generalize across objects and poses (e.g. differently-shaped mugs and trees, as shown in the bottom row of Figure 1). This presents two key challenges:
+
 - The demonstration must generalize to novel object instances (e.g. different mugs).
 - The policy must reason in SE(3) rather than in SE(2), where the problem is much easier [1].
 
 To be successful in SE(3) manipulation, it is generally necessary to bias the model significantly toward the object manipulation domains in question. One popular approach is to establish a correspondence between points on the surfaces of the objects in the demonstration(s) and the same points on objects seen at test time. This is typically implemented using **keypoints**—point descriptors that encode the semantic location on an object’s surface and transfer well between novel instances [2, 3, 4]. For example, points on handles from different mugs should be assigned similar descriptors to aid in matching. A key challenge, therefore, becomes how to learn semantically meaningful keypoint descriptors. Early work used hand-coded feature labels [4], while more recent methods learn category-level object descriptor models during a pre-training step using implicit object models [5] or point models [2].
 
 This paper proposes a different approach to the point correspondence problem based on **Coherent Point Drift (CPD)** [6], a point-cloud warping algorithm. We call this method **Interaction Warping**. Using CPD, we train a shape-completion model to register a novel in-category object instance to a canonical object model in which the task has been defined via a single demonstration. The canonical task can then be projected into scenes with novel in-category objects by registering the new objects to the canonical models. Our method offers several advantages over previous approaches [2, 3, 4]:
+
 1. It performs better in terms of successfully executing a novel instance of a demonstrated task—both in simulation and on robotic hardware.
 2. It requires an order-of-magnitude fewer object instances to train each new object category (tens rather than hundreds).
 3. It is agnostic to the use of neural networks—the approach is based on CPD and PCA models (although neural networks can be incorporated).
 
 # Related Work
 
-We draw on prior work in shape warping [7, 8] and imitation learning via keypoints [4].  
+We draw on prior work in shape warping [7, 8] and imitation learning via keypoints [4].
+
 - **Shape Warping:** Uses non-rigid point cloud registration [9] to align point clouds or meshes of objects, transferring robot skills across objects of different shapes. Our work is the first to use shape warping for relational object re-arrangement and for handling objects in arbitrary poses.
 - **Keypoints:** Serve as a state abstraction that reduces objects to a set of task-specific keypoint poses. These keypoints help transfer robot actions. The novelty here is that our interaction points are automatically discovered and warped together with the object shape.
 
@@ -98,9 +101,10 @@ While we infer object shape and pose by warping point clouds, collision checking
 
 ## 4.3 Transferring Robot Actions via Interaction Points
 
-**Figure 4:**  
-- (a) Contacts between a gripper and a bowl extracted from a demonstration.  
-- (b) Nearby points between a mug and a tree extracted from a demonstration of hanging the mug on the tree.  
+**Figure 4:**
+
+- (a) Contacts between a gripper and a bowl extracted from a demonstration.
+- (b) Nearby points between a mug and a tree extracted from a demonstration of hanging the mug on the tree.
 - (c) A virtual point (red) representing the branch of the tree intersecting the mug’s handle. The red point is anchored to the mug using $$k$$ nearest neighbors (four shown in green).
 
 Consider a warped mug point cloud $$Y$$ (from Equation 6). By tracking a point $$Y_i$$ on the mug’s handle, we can align handles across mugs of different shapes and sizes. We call such points **interaction points**.
@@ -151,6 +155,7 @@ We use ShapeNet [41] for per-category (mug, bowl, bottle, and box) object pre-tr
 
 **Setup:**  
 We use an open-source simulated environment with three tasks:
+
 - Mug on a mug-tree
 - Bowl on a mug
 - Bottle in a container [17]
@@ -163,4 +168,4 @@ In this work, we introduced **Interaction Warping**, a novel method for one-shot
 
 ---
 
-*This paper was presented at the 7th Conference on Robot Learning (CoRL 2023) in Atlanta, USA.*
+_This paper was presented at the 7th Conference on Robot Learning (CoRL 2023) in Atlanta, USA._

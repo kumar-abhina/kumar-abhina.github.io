@@ -24,4 +24,4 @@ I am currently conducting research in **mobile manipulation and long-horizon tas
 
 I aspire to push the boundaries of what robots can achieve by integrating advanced control systems, perception, and RL techniques. From automating pick-and-place tasks to building cloud-connected robotic platforms, I aim to develop intelligent systems that transform the way we interact with the world.
 
-*"The goal is not to create robots that mimic life but ones that solve real-world problems with elegance and efficiency." – Inspired by the robotics community*
+_"The goal is not to create robots that mimic life but ones that solve real-world problems with elegance and efficiency." – Inspired by the robotics community_

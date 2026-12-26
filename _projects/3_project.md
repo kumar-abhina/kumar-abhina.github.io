@@ -17,11 +17,13 @@ This project demonstrates the creation of a seamless panoramic image from a set 
 ## Pipeline Details
 
 ### 1. Image Preprocessing
+
 - **Grayscale Conversion:** All images are converted to grayscale to simplify processing.
 - **Corner Detection:** The Harris corner detection algorithm is applied to identify prominent corner features.
 - **Corner Response Calculation:** The Harris R function quantifies the strength of detected corners.
 
 ### 2. Feature Matching
+
 <div class="row">
   <div class="col-sm mt-3 mt-md-0">
     {% include figure.liquid path="assets/Projects/image_stiching/2_3_inliers.jpg" title="Inliers" class="img-fluid rounded z-depth-1" %}
@@ -80,6 +82,7 @@ This project demonstrates the creation of a seamless panoramic image from a set 
   Overlapping regions are blended using techniques that smooth transitions and minimize visible seams, resulting in a cohesive final image. There are many blending techniques that can be used, such as alpha blending and weighted average blending.
 
 ### 5. Constructing the Panorama from 5 Images
+
 - **Feature Matching and RANSAC Filtering:**  
   Feature correspondences between each adjacent pair of images are established, and RANSAC is used to determine inliers, discarding outliers to accurately estimate the homography matrix.
 - **Homography Estimation and Image Rectification:**  
@@ -113,6 +116,7 @@ These images display the feature matching results before and after applying RANS
 </div>
 
 #### Dataset 2
+
 <div class="row">
   <div class="col-sm mt-3 mt-md-0">
     {% include figure.liquid path="assets/Projects/image_stiching/2_3_inliers.jpg" title="Inliers" class="img-fluid rounded z-depth-1" %}
@@ -145,6 +149,7 @@ The following set of images were used to construct the final panorama:
 </div>
 
 #### Additional Church Image Set
+
 <div class="row">
   <div class="col-sm mt-3 mt-md-0">
     {% include figure.liquid path="assets/Projects/image_stiching/1.jpg" title="Church Image 1" class="img-fluid rounded z-depth-1" %}

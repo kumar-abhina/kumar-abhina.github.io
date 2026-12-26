@@ -7,6 +7,7 @@ tags: formatting math
 importance: 5
 category: work
 ---
+
 In this project, we explore cutting‐edge reinforcement learning (RL) algorithms to control the Panda Arm, a highly dexterous robotic manipulator. Our aim is to leverage RL techniques to enable adaptive and precise control in complex manipulation tasks. We have implemented two state‐of‐the‐art algorithms: Deep Deterministic Policy Gradient (DDPG) and Proximal Policy Optimization (PPO).
 
 ## Reinforcement Learning Overview for Panda Arm
@@ -31,20 +32,20 @@ DDPG is an actor-critic, model-free algorithm tailored for continuous action spa
 
 - **Critic Update:**  
   The loss function for the critic is defined as:
-  
+
   $$
   L(\theta^Q) = \frac{1}{N} \sum_{i=1}^N \left( Q(s_i, a_i|\theta^Q) - y_i \right)^2,
   $$
-  
+
   where the target $$y_i$$ is computed by:
-  
+
   $$
   y_i = r_i + \gamma \, Q'\left(s_{i+1}, \mu'\left(s_{i+1}|\theta^{\mu'}\right)\Big|\theta^{Q'}\right).
   $$
 
 - **Actor Update:**  
   The policy parameters are updated using the gradient:
-  
+
   $$
   \nabla_{\theta^\mu} J \approx \frac{1}{N} \sum_{i=1}^N \nabla_a Q(s, a|\theta^Q)\Big|_{a=\mu(s_i)} \nabla_{\theta^\mu}\mu(s_i|\theta^\mu).
   $$
@@ -85,7 +86,6 @@ This framework allows the Panda Arm to learn smooth, continuous control strategi
     <span class="sr-only">Next</span>
   </a>
 </div>
-
 
 ## PPO: Proximal Policy Optimization
 
