@@ -1,313 +1,286 @@
 ---
 layout: page
-title: Navigation stack using IMU and RTK-GPS with ROS
-description: Magnetometer calibration, yaw estimation, forward velocity and dead reckoning from IMU and GPS data recorded in a car
-img: assets/Projects/Imu_and_gps/LPF_HPF_Complementary.png
+title: Robot Sensing and Navigation
+description: GPS, RTK and IMU drivers in ROS, sensor noise, dead reckoning of a car, and photo panoramas
+img: assets/img/thumbs/dead_reckoning.jpg
 tags: formatting math
 importance: 4
 category: work
-anim: magnetometer
+clip: dead_reckoning
 animations: true
 ---
 
-<a href="https://github.com/kumar-abhina/Navigation_Stack_using-IMU-And-GPS">GitHub: navigation stack</a>
-
-<a href="https://github.com/yashmewada9618/Dead-Reckoning-using-IMU">GitHub: dead reckoning</a>
+<a href="https://github.com/kumar-abhina/Robot-Sensing">GitHub: Robot-Sensing</a>
 
 ## Overview
 
-This project finds out how far a car can be tracked with an IMU, and where GPS is needed. I developed ROS drivers for a 9-axis IMU (VectorNav VN-100), a standard GPS puck and an RTK GPS receiver, and used them to record data while driving. The analysis then goes through these steps:
+A robot has to know where it is, and every sensor that tells it so is wrong in its own way. This project looks at those errors, from the driver that reads a sensor to the path of a car. It brings together my lab work for EECE 5554, Robotics Sensing and Navigation, at Northeastern University:
 
-1. Calibrate the magnetometer for hard-iron and soft-iron distortions.
-2. Estimate yaw from the magnetometer and the gyroscope, and combine the two with a complementary filter.
-3. Estimate forward velocity from the accelerometer and from GPS.
-4. Combine yaw and velocity to dead reckon the path of the car, and compare it with the GPS track.
+1. **GPS driver:** read a GPS puck in ROS and measure how far its position wanders.
+2. **RTK GNSS:** do the same with corrections from a base station.
+3. **IMU driver and noise:** read a VectorNav IMU and describe its noise with the Allan deviation.
+4. **GPS and IMU dead reckoning:** track a car with the IMU alone and compare the path with GPS. This is the main part.
+5. **Panoramas:** calibrate a camera and stitch photos together.
 
-The project also compares standard GPS with RTK GPS under multipath effects, and measures the noise of the IMU with an Allan variance analysis.
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include video.liquid path="assets/Projects/robot_sensing/dead-reckoning.mp4" class="img-fluid rounded z-depth-1" controls=true autoplay=true muted=true loop=true %}
+  </div>
+</div>
+<div class="caption">
+  The drive through Boston. Orange is the GPS path, and blue is the path from the IMU alone. The IMU follows the first turns and then drifts away. Stops are played faster.
+</div>
 
-## 1. Magnetometer calibration
+## 1. GPS driver
 
-A magnetometer measures the magnetic field around it, which gives the heading relative to magnetic north. In a car, the measured field is the Earth's field plus the disturbances from the car itself, so it has to be calibrated first. When the car drives in circles, the horizontal readings $$(X, Y)$$ of a perfect sensor form a circle centered at $$(0, 0)$$. Two effects change that:
+The puck sends text messages over a serial port. The ROS driver picks out the `$GPGGA` messages and turns them into a position in meters:
 
-- **Hard iron:** objects that make their own magnetic field and move with the sensor, such as a speaker or magnetized iron, add a constant bias. The circle keeps its shape, but its center moves.
-- **Soft iron:** metals such as nickel and iron bend the existing field. The circle becomes an ellipse, which can also be rotated.
+1. Split the message into time, latitude, longitude and altitude.
+2. Change the angles from degrees and minutes to degrees: $$\text{degrees} = d + \frac{m}{60}$$, with a minus sign for the west.
+3. Convert latitude and longitude to UTM easting and northing.
+4. Publish everything as a custom ROS message.
+
+To see how far the readings wander, the receiver stands still for about ten minutes. The spread is the root mean square distance to the average position $$\bar{\mathbf{p}}$$:
+
+$$
+\text{spread} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} \left\lVert \mathbf{p}_i - \bar{\mathbf{p}} \right\rVert^2}
+$$
+
+It shows how steady a receiver is. It does not show how close the average is to the true position.
+
+## 2. RTK GNSS
+
+A second receiver, the base station, stands at a fixed point and sends corrections to the moving one. Both see nearly the same errors from the atmosphere and the satellites, so most of them cancel. The receiver then solves for the number of whole carrier waves to each satellite. If it finds whole numbers, the fix is called **fixed**. If it cannot, it stays **float** and is less exact.
+
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/robot_sensing/standing.png" title="Positions of a GPS puck and an RTK receiver that stand still" alt="Positions of a GPS puck and an RTK receiver that stand still" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+</div>
+<div class="caption">
+  Four recordings with a receiver that stands still. All plots have the same scale.
+</div>
+
+| Receiver | Place          | Readings | Spread | Largest distance |
+| -------- | -------------- | -------- | ------ | ---------------- |
+| GPS puck | Open           | 599      | 0.43 m | 0.66 m           |
+| GPS puck | Partly blocked | 600      | 1.69 m | 2.29 m           |
+| RTK      | Open           | 710      | 0.01 m | 0.08 m           |
+| RTK      | Partly blocked | 635      | 1.20 m | 1.82 m           |
+
+Under an open sky, RTK keeps a fixed solution in 705 of 710 readings, and the position wanders by about a centimeter. Next to buildings, signals arrive after bouncing off walls. The solution is then mostly float (524 of 635 readings) and jumps between separate groups of points, so RTK loses most of its advantage. A shorter recording in the open also had a spread of 0.52 m, because 39 of its 367 readings fell back to the simpler DGPS correction.
+
+The receiver was also carried around a rectangle, with a fixed solution almost all the way:
+
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/robot_sensing/rtk-walks.png" title="RTK tracks of two walks around a rectangle" alt="RTK tracks of two walks around a rectangle" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+</div>
+<div class="caption">
+  Two walks around a rectangle, recorded with RTK.
+</div>
+
+## 3. IMU driver and noise
+
+The IMU driver sets the sensor to 40 messages per second and reads its `$VNYMR` messages. Each one has the yaw, pitch and roll, the magnetic field, the acceleration and the rotation rate. The driver turns the angles into a quaternion and publishes all of it.
+
+The noise is measured by leaving the IMU still for about five hours. The **Allan deviation** compares the averages of neighboring blocks of time. For blocks of length $$\tau$$ with averages $$\bar{y}_k$$:
+
+$$
+\sigma(\tau) = \sqrt{\frac{1}{2} \left\langle \left( \bar{y}_{k+1} - \bar{y}_k \right)^2 \right\rangle}
+$$
+
+On a plot with logarithmic axes, each kind of noise has its own slope:
+
+| Noise            | Slope | Read from the plot                                      |
+| ---------------- | ----- | ------------------------------------------------------- |
+| Random walk      | -1/2  | $$N = \sigma$$ on this line at $$\tau = 1$$             |
+| Bias instability | 0     | $$B = \sigma_{\text{flat}} \,/\, \sqrt{2 \ln 2 / \pi}$$ |
+| Rate random walk | +1/2  | $$K = \sigma$$ on this line at $$\tau = 3$$             |
+
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/robot_sensing/allan-gyro.png" title="Allan deviation of the gyro with the random walk lines" alt="Allan deviation of the gyro with the random walk lines" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/robot_sensing/allan-accel.png" title="Allan deviation of the accelerometer with the bias instability lines" alt="Allan deviation of the accelerometer with the bias instability lines" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+</div>
+<div class="caption">
+  Left: the gyro. The noise averages out over the whole range. Right: the accelerometer. After about 100 seconds, longer averages make it worse.
+</div>
+
+The gyro has a random walk of about $$10^{-4}$$ rad/s for one second of averaging. The accelerometer curves turn upwards after 50 to 100 seconds, because the bias itself drifts. This is why the next part cannot simply integrate the acceleration.
+
+## 4. GPS and IMU dead reckoning
+
+A car drives through Boston for 21 minutes with a GPS and an IMU, recorded at 2 and 20 readings per second. Dead reckoning uses only the IMU: the heading and the speed give a small step at each moment, and all steps together give the path. GPS is used to check the result.
+
+### Step 1: Calibrate the compass
+
+The magnetometer measures the Earth's field, which gives the heading. The car adds its own disturbances. When it drives in circles, a perfect sensor would draw a circle around zero. Two effects change that:
+
+- **Hard iron:** magnets and magnetized parts add a constant field, which moves the center of the circle.
+- **Soft iron:** other metal bends the field, which turns the circle into a rotated ellipse.
 
 {% include animation.liquid scene="magnetometer" label="Magnetometer readings form an off-center ellipse, move to the origin and become a circle" legend="blue:Magnetometer readings|orange:Circle around zero" %}
 
 <div class="caption">
-  Both corrections on the recorded readings. This animation finds the center and the ellipse with a least squares fit, so its numbers differ slightly from the ones below.
+  Both corrections on the recorded readings, from 80 seconds of driving in circles.
 </div>
 
-### Hard-iron calibration
-
-The center of the measured shape is the bias, so it is subtracted from every reading:
+An ellipse is fitted to the readings $$(x, y)$$ with least squares:
 
 $$
-\alpha = \frac{X_{\text{max}} + X_{\text{min}}}{2}, \qquad \beta = \frac{Y_{\text{max}} + Y_{\text{min}}}{2}
+a x^2 + b x y + c y^2 + d x + e y + f = 0, \qquad 4ac - b^2 > 0
 $$
 
-$$
-X_1 = X - \alpha, \qquad Y_1 = Y - \beta
-$$
-
-<div class="row justify-content-center">
-  <div class="col-sm-7 mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/HIC.png" title="Hard-iron calibration" alt="Hard-iron calibration" class="img-fluid rounded z-depth-1" zoomable=true %}
-  </div>
-</div>
-<div class="caption">
-  Magnetometer readings before (blue) and after (red) hard-iron calibration. The center moves to the origin.
-</div>
-
-### Soft-iron calibration
-
-The ellipse is now centered, but its major axis is rotated by an angle $$\theta$$ from the X axis. With $$(X_1, Y_1)$$ a point at the end of the major axis, $$r$$ is the length of that axis:
+Its shape gives the center $$\mathbf{c}$$, the long and short half axes $$r_1$$ and $$r_2$$, and the angle $$\theta$$. Each reading $$\mathbf{m}$$ is moved to zero, turned, scaled along the long axis and turned back:
 
 $$
-r = \sqrt{X_1^2 + Y_1^2}, \qquad \theta = \arcsin\left(\frac{Y_1}{r}\right)
+\mathbf{m}' = \mathbf{R}(\theta) \begin{bmatrix} r_2 / r_1 & 0 \\ 0 & 1 \end{bmatrix} \mathbf{R}(\theta)^\top (\mathbf{m} - \mathbf{c})
 $$
 
-The rotation $$R$$ lines the ellipse up with the axes. The scale factor $$\sigma$$ is the ratio of the minor axis $$q$$ to the major axis $$r$$:
+The fit gives a center of (-0.021, 0.221) gauss, half axes of 0.093 and 0.079 gauss, and an angle of 30 degrees. The long axis is 1.18 times the short one before the correction, and they are equal after it.
+
+### Step 2: Combine compass and gyro
+
+There are two ways to get the heading $$\psi$$:
 
 $$
-R = \begin{bmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{bmatrix}, \qquad v_1 = R\,v, \qquad \sigma = \frac{q}{r}
+\psi_{\text{compass}} = \operatorname{atan2}(m'_y, m'_x), \qquad \psi_{\text{gyro}}(t) = \int_0^t \omega_z \, ds
 $$
 
-Scaling one axis by $$\sigma$$ turns the ellipse into an approximate circle, and rotating back by $$-\theta$$ restores the original heading:
+The compass does not drift, but it is noisy. The gyro is smooth, but its small errors add up. A complementary filter takes the slow part of the compass, with a low-pass filter $$L$$ at 0.05 Hz, and the fast part of the gyro, with a high-pass filter $$H$$ at 0.0001 Hz:
 
 $$
-v_{\text{cal}} = R^T \begin{bmatrix} 1 & 0 \\ 0 & \sigma \end{bmatrix} R \, v
-$$
-
-For this data, $$r = 0.2$$ and $$q = 0.15$$ Gauss, so $$\sigma = 0.75$$.
-
-<div class="row justify-content-center">
-  <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/SIC.png" title="Soft-iron calibration" alt="Soft-iron calibration" class="img-fluid rounded z-depth-1" zoomable=true %}
-  </div>
-  <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/Magnetometer_calibration.png" title="Final calibrated magnetometer data" alt="Final calibrated magnetometer data" class="img-fluid rounded z-depth-1" zoomable=true %}
-  </div>
-</div>
-<div class="caption">
-  Left: the rotated readings during soft-iron calibration. Right: the final calibrated readings lie close to a circle around the origin.
-</div>
-
-## 2. Yaw estimation
-
-### Yaw from the magnetometer
-
-The car is not always level, so the field is first projected onto the horizontal plane with the roll $$\phi$$ and pitch $$\vartheta$$ from the IMU:
-
-$$
-\psi_{\text{mag}} = \operatorname{atan2}\left( m_z \sin\phi - m_y \cos\phi, \;\; m_x \cos\vartheta + m_y \sin\vartheta \sin\phi + m_z \sin\vartheta \cos\phi \right)
-$$
-
-### Yaw from the gyroscope
-
-Integrating the yaw rate gives a second estimate:
-
-$$
-\psi_{\text{gyro}}(t) = \int_0^t \omega_z \, d\tau
-$$
-
-The two have opposite weaknesses. The gyroscope yaw is smooth, but a small bias in $$\omega_z$$ is integrated too, so it drifts. The magnetometer yaw does not drift, but it is noisy because it reacts to every magnetic disturbance along the road.
-
-<div class="row justify-content-center">
-  <div class="col-sm-9 mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/Yaw_Angle.png" title="Yaw from the magnetometer and gyroscope" alt="Yaw from the magnetometer and gyroscope" class="img-fluid rounded z-depth-1" zoomable=true %}
-  </div>
-</div>
-<div class="caption">
-  Yaw from the raw and calibrated magnetometer, and from the integrated gyroscope.
-</div>
-
-### Complementary filter
-
-The complementary filter keeps the good part of each sensor:
-
-- A **low-pass filter** on the magnetometer yaw removes its high-frequency noise (third-order Butterworth, 0.1 Hz cutoff).
-- A **high-pass filter** on the gyroscope yaw removes its slow drift (third-order Butterworth, 0.0001 Hz cutoff).
-
-The two filtered signals are then blended with a weight $$\alpha = 0.75$$. In its general form, with $$\Delta t$$ the time between samples:
-
-$$
-\psi_{k+1} = \alpha \left( \psi_k + \omega_k \, \Delta t \right) + (1 - \alpha) \, \psi_{\text{mag}, k+1}
+\psi = 0.95 \, H(\psi_{\text{gyro}}) + 0.05 \, L(\psi_{\text{compass}})
 $$
 
 <div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/LPF_HPF_Complementary.png" title="Low-pass, high-pass and complementary filter yaw" alt="Low-pass, high-pass and complementary filter yaw" class="img-fluid rounded z-depth-1" zoomable=true %}
-  </div>
-  <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/IMUYawvsCal.png" title="Complementary filter yaw and yaw computed by the IMU" alt="Complementary filter yaw and yaw computed by the IMU" class="img-fluid rounded z-depth-1" zoomable=true %}
+    {% include figure.liquid path="assets/Projects/robot_sensing/heading.png" title="Heading from the compass, the gyro and the combination of both" alt="Heading from the compass, the gyro and the combination of both" class="img-fluid rounded z-depth-1" zoomable=true %}
   </div>
 </div>
 <div class="caption">
-  Left: low-pass magnetometer yaw, high-pass gyroscope yaw and the complementary filter. Right: the complementary filter and the yaw computed by the IMU itself.
+  The heading while driving. The combined heading follows the gyro closely.
 </div>
 
-## 3. Forward velocity
+### Step 3: Get the speed
 
-Forward velocity comes from two independent sources.
-
-**Accelerometer.** The x axis of the IMU points to the front of the car, so its acceleration is integrated. The y axis is ignored, because the car does not skid sideways:
+The speed is the integral of the forward acceleration. A small constant error $$b$$ in the acceleration grows with time:
 
 $$
-v_{\text{imu}}(t) = \int_0^t \left( \ddot{x}_{\text{obs}} - \bar{a} \right) d\tau
+v(t) = \int_0^t \left( a(s) + b \right) ds = v_{\text{true}}(t) + b \, t
 $$
 
-Here $$\bar{a}$$ is the mean acceleration, which removes the constant bias.
+Integrated directly, the speed reaches almost 790 m/s, while the car never went faster than about 10 m/s. These corrections bring it back:
 
-**GPS.** The distance between two fixes in UTM coordinates, divided by the time between them:
-
-$$
-v_{\text{gps}} = \frac{\sqrt{(E_{k+1} - E_k)^2 + (N_{k+1} - N_k)^2}}{t_{k+1} - t_k}
-$$
-
-A small error in the bias grows with time after integration. In the raw estimate, the velocity even becomes negative while the car stands still. The adjusted estimate corrects the acceleration for these errors and does not allow negative velocities.
+1. Smooth the acceleration with a low-pass filter at 0.2 Hz.
+2. Remove the slow drift with a high-pass filter at 0.001 Hz and by subtracting a straight line.
+3. Find the stops. If the acceleration hardly changes for 25 seconds, the car stands still and the speed is set to zero.
+4. Between two stops, subtract the lowest value. Then subtract 1.5 m/s and set negative speeds to zero.
 
 <div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/IMUrawvsGPSraw.png" title="Forward velocity before adjustment" alt="Forward velocity before adjustment" class="img-fluid rounded z-depth-1" zoomable=true %}
-  </div>
-  <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/IMUvsGPSAdjusted.png" title="Forward velocity after adjustment" alt="Forward velocity after adjustment" class="img-fluid rounded z-depth-1" zoomable=true %}
+    {% include figure.liquid path="assets/Projects/robot_sensing/speed.png" title="Speed from the IMU and from GPS, before and after the corrections" alt="Speed from the IMU and from GPS, before and after the corrections" class="img-fluid rounded z-depth-1" zoomable=true %}
   </div>
 </div>
 <div class="caption">
-  Forward velocity from the IMU and GPS, before (left) and after (right) adjustment. The curves are scaled to compare their shape, so the vertical axes are not calibrated in m/s.
+  The speed from the IMU and from GPS. The two plots have very different scales.
 </div>
 
-## 4. Dead reckoning
+After the corrections, the starts and stops match GPS. The speed itself is still off by 1.9 m/s (root mean square), and once by about 8 m/s.
 
-Dead reckoning finds the current position from a known starting position, the heading and the velocity. The forward velocity is split into east and north parts with the yaw angle and integrated:
+### Step 4: Add up the path
 
-$$
-v_e = v \sin\psi, \qquad v_n = v \cos\psi
-$$
+With the speed and the heading, the position east and north follows:
 
 $$
-x_e(t) = \int_0^t v_e \, d\tau, \qquad x_n(t) = \int_0^t v_n \, d\tau
+E(t) = \int_0^t v \sin \psi \, ds, \qquad N(t) = \int_0^t v \cos \psi \, ds
 $$
 
-### What the accelerometer really measures
+The IMU cannot know how it is mounted in the car. The path is therefore turned by a constant angle, so that the first straight road points the same way as in GPS. It is also scaled by a constant of about 0.71. Both values were chosen by hand to fit the start of the GPS path.
 
-The IMU is not at the center of mass of the car, but displaced by $$r = (x_c, 0, 0)$$. With $$V$$ the velocity of the center of mass, the velocity at the sensor is:
+### Result
 
-$$
-v = V + \omega \times r
-$$
+The IMU path has the shape of the first two roads, and then it drifts away. Even there it is behind GPS, because its speed starts too low. The distance between the two at the same moment is 84 m after one minute, about 300 m after five minutes, and 827 m after 1,000 seconds. The distance does not grow evenly, because the paths cross again in between.
 
-Differentiating in the rotating frame of the car gives the acceleration at the sensor:
+There are clear reasons:
 
-$$
-\ddot{x} = \dot{v} + \omega \times v = \ddot{X} + \dot{\omega} \times r + \omega \times \dot{X} + \omega \times (\omega \times r)
-$$
+- A small error in the heading turns every later part of the path. A wrong speed makes it too long or too short. Nothing corrects these errors later.
+- The compass was not flipped to turn in the same direction as the gyro. Its small weight of 0.05 limits the damage.
+- The speed starts 25 seconds later in the recording than the heading, and the two are added up without shifting them.
 
-The car only rotates around the z axis, so $$\omega = (0, 0, \omega)$$, and the cross products become:
+GPS has the opposite weakness: it does not drift, but it is slow and drops out near buildings. This is why the two are used together. My [Kalman filter project](/projects/11_project/) does this with a filter that corrects the IMU whenever GPS is available.
 
-$$
-\dot{\omega} \times r = \begin{bmatrix} 0 \\ \dot{\omega} x_c \\ 0 \end{bmatrix}, \quad
-\omega \times \dot{X} = \begin{bmatrix} -\omega \dot{Y} \\ \omega \dot{X} \\ 0 \end{bmatrix}, \quad
-\omega \times (\omega \times r) = \begin{bmatrix} -\omega^2 x_c \\ 0 \\ 0 \end{bmatrix}
-$$
+## 5. Panoramas
 
-Adding them up gives the two components that the accelerometer observes:
+The last part is about the camera. It is first calibrated with photos of a checkerboard. With the resulting model, the corners of the board are predicted to within about 1.5 pixels in each direction.
 
-$$
-\ddot{x}_{\text{obs}} = \ddot{X} - \omega \dot{Y} - \omega^2 x_c
-$$
+Then overlapping photos are stitched into one picture:
 
-$$
-\ddot{y}_{\text{obs}} = \ddot{Y} + \omega \dot{X} + \dot{\omega} \, x_c
-$$
+1. **Find corners.** The Harris detector picks 5,000 points per photo. It looks for places where the picture changes in every direction, using the picture gradients $$I_x$$ and $$I_y$$ in a small window:
 
-If the car does not skid ($$\dot{Y} = 0$$) and the IMU sits close to the center of mass ($$x_c \approx 0$$), these simplify to:
+   $$
+   \mathbf{M} = \sum_{\text{window}} \begin{bmatrix} I_x^2 & I_x I_y \\ I_x I_y & I_y^2 \end{bmatrix}
+   $$
 
-$$
-\ddot{x}_{\text{obs}} = \ddot{X}, \qquad \ddot{y}_{\text{obs}} = \omega \dot{X}
-$$
+   A corner is a point where both eigenvalues of $$\mathbf{M}$$ are large. The photo is split into tiles, so that the points are spread over the whole picture.
 
-The second equation is a check on the data: the measured lateral acceleration should follow $$\omega \dot{X}$$. The plot shows that the peaks in turns line up, while $$\ddot{y}_{\text{obs}}$$ carries much more noise.
+2. **Match them.** Each point is compared with the points in the photo before it.
+3. **Find the motion.** A transform with rotation $$\mathbf{R}$$, scale $$s$$ and shift $$\mathbf{t}$$ is fitted to the matches, and wrong matches are rejected with random samples:
 
-<div class="row justify-content-center">
-  <div class="col-sm-9 mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/YobsvswX.png" title="Observed lateral acceleration and yaw rate times forward velocity" alt="Observed lateral acceleration and yaw rate times forward velocity" class="img-fluid rounded z-depth-1" zoomable=true %}
-  </div>
-</div>
-<div class="caption">
-  Observed lateral acceleration (blue) and yaw rate times forward velocity (orange, scaled).
-</div>
+   $$
+   \mathbf{x}' = s \, \mathbf{R} \, \mathbf{x} + \mathbf{t}
+   $$
 
-### Estimating the sensor offset
-
-Along the lateral axis, $$v = V + \omega \times r$$ reads $$v_y = V_y + \omega x_c$$, so the offset can be estimated from:
-
-$$
-x_c = \frac{v_y - V_y}{\omega}
-$$
-
-The offset is inversely proportional to $$\omega$$. Close to zero yaw rate, any noise in the velocities is divided by a very small number, so only the turns carry information about $$x_c$$.
-
-### Trajectory
+4. **Blend.** The transforms are chained, the photo in the middle becomes the reference, and all photos are drawn onto one canvas.
 
 <div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/Trajectory.png" title="Dead-reckoned trajectory from the IMU" alt="Dead-reckoned trajectory from the IMU" class="img-fluid rounded z-depth-1" zoomable=true %}
-  </div>
-  <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/UTM.png" title="GPS track in UTM coordinates" alt="GPS track in UTM coordinates" class="img-fluid rounded z-depth-1" zoomable=true %}
+    {% include figure.liquid path="assets/Projects/robot_sensing/photos-lsc.jpg" title="Seven overlapping photos of a mural on a building" alt="Seven overlapping photos of a mural on a building" class="img-fluid rounded z-depth-1" zoomable=true %}
   </div>
 </div>
-<div class="caption">
-  Left: the path from dead reckoning, with each axis scaled for plotting. Right: the GPS track in UTM meters.
-</div>
-
-The IMU path keeps the sequence of straights and turns, but its shape moves away from the GPS track. The reason is that yaw and velocity errors are integrated into position, so they never cancel out. This is why GPS and IMU are normally fused, which is the topic of my [Kalman filter project]({% link _projects/11_project.md %}).
-
-## 5. IMU noise: Allan variance
-
-The noise of the VN-100 was measured with a stationary recording of about five hours. The Allan deviation compares the averages of neighboring time windows of length $$\tau$$:
-
-$$
-\sigma^2(\tau) = \frac{1}{2(N - 1)} \sum_{k=1}^{N-1} \left( \bar{y}_{k+1} - \bar{y}_k \right)^2
-$$
-
-On a log-log plot, each type of noise has its own slope:
-
-| Noise                                       | Slope of $$\sigma(\tau)$$ | Read at                                           |
-| ------------------------------------------- | ------------------------- | ------------------------------------------------- |
-| Angle or velocity random walk (white noise) | $$-1/2$$                  | $$\tau = 1$$ s                                    |
-| Bias instability                            | $$0$$                     | The minimum, $$\sigma_{\text{min}} = 0.664 \, B$$ |
-| Rate random walk                            | $$+1/2$$                  | $$\tau = 3$$ s                                    |
-
 <div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/p1.png" title="Allan deviation, accelerometer" alt="Allan deviation, accelerometer" class="img-fluid rounded z-depth-1" zoomable=true %}
-  </div>
-  <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/p2.png" title="Allan deviation with bias instability, accelerometer" alt="Allan deviation with bias instability, accelerometer" class="img-fluid rounded z-depth-1" zoomable=true %}
-  </div>
-  <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/p3.png" title="Allan deviation, gyroscope" alt="Allan deviation, gyroscope" class="img-fluid rounded z-depth-1" zoomable=true %}
+    {% include figure.liquid path="assets/Projects/robot_sensing/panorama-lsc.jpg" title="Panorama of the mural on the building" alt="Panorama of the mural on the building" class="img-fluid rounded z-depth-1" zoomable=true %}
   </div>
 </div>
 <div class="caption">
-  Allan deviation of the accelerometer, the accelerometer with its bias instability marked, and the gyroscope.
+  Seven photos of the Latinx Student Cultural Center, and the panorama made from them.
 </div>
 
 <div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/p4.png" title="Gyroscope readings over time" alt="Gyroscope readings over time" class="img-fluid rounded z-depth-1" zoomable=true %}
+    {% include figure.liquid path="assets/Projects/robot_sensing/photo-mural.jpg" title="One of four photos of a mural" alt="One of four photos of a mural" class="img-fluid rounded z-depth-1" zoomable=true %}
   </div>
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/p5.png" title="Line fit over UTM data, moving and occluded" alt="Line fit over UTM data, moving and occluded" class="img-fluid rounded z-depth-1" zoomable=true %}
+    {% include figure.liquid path="assets/Projects/robot_sensing/corners-mural.jpg" title="Harris corners on the same photo" alt="Harris corners on the same photo" class="img-fluid rounded z-depth-1" zoomable=true %}
   </div>
+</div>
+<div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Imu_and_gps/p6.png" title="UTM easting and northing, moving and occluded" alt="UTM easting and northing, moving and occluded" class="img-fluid rounded z-depth-1" zoomable=true %}
+    {% include figure.liquid path="assets/Projects/robot_sensing/panorama-mural.jpg" title="Panorama of a mural from four photos" alt="Panorama of a mural from four photos" class="img-fluid rounded z-depth-1" zoomable=true %}
   </div>
 </div>
 <div class="caption">
-  Left: the stationary gyroscope recording. Middle and right: GPS positions while moving in an occluded area.
+  Top: one photo of a mural and the corners found on it. Bottom: four such photos stitched with only about 15 percent overlap. The seams stay visible, because the photos have different brightness.
 </div>
+
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/robot_sensing/panorama-brick.jpg" title="Panorama of a brick wall with visible stitching errors" alt="Panorama of a brick wall with visible stitching errors" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+</div>
+<div class="caption">
+  A brick wall is hard to stitch. All bricks look alike, so many matches are wrong, and the rows do not line up.
+</div>
+
+## Credits and limits
+
+- The driving data and the drivers of the dead reckoning lab came from Yash Mewada.
+- The panorama scripts are based on the MathWorks example _Feature Based Panoramic Image Stitching_. The corner detector was provided by the course.
+- The plots and the clip of the position, heading, speed and path were drawn again for this page from the recorded data, with the steps of the notebook.
+- The estimate of where the IMU sits in the car is not finished, so it is left out here.
