@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Structure From Motion
-description: 3D reconstruction based on sequence of images
+description: A colored 3D point cloud of a statue and all camera poses, from 24 photos
 img: /assets/img/SFM/SFM_thumb.gif
 tags: formatting math
 importance: 1
@@ -15,7 +15,7 @@ animations: true
 
 ## Overview
 
-This project reconstructs a 3D point cloud of a Buddha statue, and the pose of the camera for every photo, from a sequence of 24 images. The pipeline finds matching points between images, computes the camera motion, triangulates 3D points, and finally refines everything together with bundle adjustment in GTSAM.
+This project rebuilds a statue in 3D from 24 ordinary photos. It finds the position of the camera for every photo and a colored point cloud of the statue, then refines both together with bundle adjustment in [GTSAM](https://gtsam.org/).
 
 <div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
@@ -23,36 +23,17 @@ This project reconstructs a 3D point cloud of a Buddha statue, and the pose of t
   </div>
 </div>
 
-## First approach: optical flow and factorization
+<div class="caption">
+  The script working through the photos.
+</div>
 
-My [previous implementation](https://github.com/yashmewada9618/Structure-From-Motion-by-factorization) detected SIFT features, tracked them with sparse optical flow, and recovered the structure with a factorization method based on Cholesky decomposition.
+## How it works
 
-Optical flow assumes that a point keeps its brightness while it moves. A pixel with intensity $$I(x, y, t)$$ that moves by $$(\Delta x, \Delta y)$$ in time $$\Delta t$$ satisfies:
-
-$$
-I(x, y, t) = I(x + \Delta x, y + \Delta y, t + \Delta t)
-$$
-
-The first-order Taylor expansion of the right side is:
-
-$$
-I(x + \Delta x, y + \Delta y, t + \Delta t) \approx I(x, y, t) + I_x \Delta x + I_y \Delta y + I_t \Delta t
-$$
-
-Subtracting $$I(x, y, t)$$ and dividing by $$\Delta t$$ gives the optical flow equation, with $$u = \frac{dx}{dt}$$ and $$v = \frac{dy}{dt}$$:
-
-$$
-I_x u + I_y v = -I_t
-$$
-
-This is one equation with two unknowns, so the Lucas-Kanade method solves it by least squares over a small window around each feature.
-
-This approach has two limitations:
-
-1. **Accumulation of errors.** Optical flow estimates motion locally, so small errors add up over time and the reconstructed structure drifts.
-2. **No global consistency.** Nothing ensures that the structure stays accurate and coherent across all frames.
-
-Bundle adjustment solves these errors with a global optimization.
+1. **Features.** SIFT finds up to 1,000 keypoints in each photo. Non-maximum suppression keeps only the strongest one in each small area.
+2. **Matching.** Each photo is matched with the next one. A match counts only if it is clearly better than the second best, with a distance ratio below 0.75.
+3. **First two photos.** The essential matrix gives the relative pose of the first two cameras. Their matches become the first 3D points.
+4. **Next photos.** Points that are already in the cloud and visible in the new photo give its pose. New matches are triangulated and added to the cloud.
+5. **Bundle adjustment.** All camera poses and all points are refined together.
 
 ## Two-view geometry
 
@@ -72,19 +53,25 @@ $$
 
 Stacking both views gives $$A X = 0$$, which is solved with the singular value decomposition of $$A$$.
 
+## Adding the next photo
+
+From the third photo on, some matched keypoints already have a 3D point. That turns the problem around: the points $$\mathbf{X}_j$$ are known and the pose $$(\mathbf{R}_i, \mathbf{t}_i)$$ is not. With the camera matrix $$\mathbf{K}$$, a point appears in photo $$i$$ at:
+
+$$
+\hat{\mathbf{u}}_{ij} = \pi\left( \mathbf{K} \left( \mathbf{R}_i \mathbf{X}_j + \mathbf{t}_i \right) \right), \qquad \pi(x, y, z) = \left( \frac{x}{z}, \frac{y}{z} \right)
+$$
+
+Finding the pose from such pairs is the perspective-n-point problem (PnP). RANSAC solves it on small random sets of points and keeps the pose that most points agree with. This also carries the scale of the first pair over to every new camera.
+
 ## Bundle adjustment
 
-Bundle adjustment refines all camera poses and all 3D points together, so that the projected points are as close as possible to the observed ones. It minimizes the reprojection error:
+Each pose depends on the ones before it, so errors add up from photo to photo. Bundle adjustment corrects them by moving all cameras and all points at once, until the projections fit the detected keypoints $$\mathbf{u}_{ij}$$ as well as possible:
 
 $$
-\epsilon = \sum_{i=1}^{N} \sum_{j=1}^{M} \left\Vert \mathbf{u}_{ij} - \pi \left( \mathbf{P}_i \mathbf{X}_j \right) \right\Vert^2
+\min_{\{\mathbf{R}_i, \mathbf{t}_i\}, \{\mathbf{X}_j\}} \; \sum_{(i,j)} \frac{1}{\sigma^2} \left\Vert \mathbf{u}_{ij} - \hat{\mathbf{u}}_{ij} \right\Vert^2
 $$
 
-Here $$\mathbf{u}_{ij}$$ is the observed position of point $$j$$ in image $$i$$, $$\mathbf{P}_i$$ is the camera matrix of image $$i$$ and $$\mathbf{X}_j$$ is the 3D point. Only the points that are visible in an image count. The function $$\pi$$ projects to pixels by dividing by the third row:
-
-$$
-\pi \left( \mathbf{P}_i \mathbf{X}_j \right) = \frac{1}{\mathbf{P}_i^{(3)} \mathbf{X}_j} \begin{bmatrix} \mathbf{P}_i^{(1)} \mathbf{X}_j \\ \mathbf{P}_i^{(2)} \mathbf{X}_j \end{bmatrix}
-$$
+The sum runs over every point $$j$$ that was detected in photo $$i$$. In the code this is a factor graph: every camera pose and every point is a variable, and every observation is a projection factor with $$\sigma = 10$$ px. A prior on the first camera and one on the first point fix the position and the scale, which photos alone can't give.
 
 {% include animation.liquid scene="bundle" label="Camera poses and 3D points of a house move from a rough guess to the right place" legend="blue:Estimated points|orange:Distance to the true position|ink:Cameras" %}
 
@@ -94,16 +81,16 @@ $$
 
 ### Jacobians
 
-The error of one observation is $$\mathbf{e}_{ij} = \mathbf{u}_{ij} - \pi(\mathbf{P}_i \mathbf{X}_j)$$. It is not linear, so each iteration linearizes it. With $$(x, y, z)$$ the point in the camera frame and $$f$$ the focal length, the derivative of the projection is:
+The error of one observation is $$\mathbf{e}_{ij} = \mathbf{u}_{ij} - \hat{\mathbf{u}}_{ij}$$. It is not linear, so each iteration linearizes it. With $$(x, y, z)$$ the point in the camera frame and $$f$$ the focal length, the derivative of the projection is:
 
 $$
 \frac{\partial \pi}{\partial (x, y, z)} = \begin{bmatrix} \frac{f}{z} & 0 & -\frac{f x}{z^2} \\ 0 & \frac{f}{z} & -\frac{f y}{z^2} \end{bmatrix}
 $$
 
-The chain rule then gives two blocks, one for the pose and one for the landmark:
+The chain rule then gives two blocks, one for the pose $$\mathbf{T}_i$$ and one for the point:
 
 $$
-\mathbf{A}_{ij} = \frac{\partial \mathbf{e}_{ij}}{\partial \mathbf{P}_i} \in \mathbb{R}^{2 \times 6}, \qquad \mathbf{B}_{ij} = \frac{\partial \mathbf{e}_{ij}}{\partial \mathbf{X}_j} \in \mathbb{R}^{2 \times 3}
+\mathbf{A}_{ij} = \frac{\partial \mathbf{e}_{ij}}{\partial \mathbf{T}_i} \in \mathbb{R}^{2 \times 6}, \qquad \mathbf{B}_{ij} = \frac{\partial \mathbf{e}_{ij}}{\partial \mathbf{X}_j} \in \mathbb{R}^{2 \times 3}
 $$
 
 Stacking them for all observations gives the full Jacobian $$\mathbf{J}$$, with one block of columns per pose and per point.
@@ -116,7 +103,7 @@ $$
 \left( \mathbf{J}^T \mathbf{J} + \lambda \mathbf{I} \right) \Delta = -\mathbf{J}^T \mathbf{e}
 $$
 
-A small $$\lambda$$ gives a fast Gauss-Newton step, and a large $$\lambda$$ gives a careful gradient descent step. The optimizer lowers $$\lambda$$ after a step that reduces the error, and raises it otherwise. I used the implementation in GTSAM.
+A small $$\lambda$$ gives a fast Gauss-Newton step, and a large $$\lambda$$ gives a careful gradient descent step. The optimizer lowers $$\lambda$$ after a step that reduces the error, and raises it otherwise. The code uses the implementation in GTSAM.
 
 ### Schur complement
 
@@ -132,11 +119,17 @@ $$
 \left( \mathbf{B} - \mathbf{E} \mathbf{C}^{-1} \mathbf{E}^T \right) \Delta_c = \mathbf{v} - \mathbf{E} \mathbf{C}^{-1} \mathbf{w}, \qquad \Delta_p = \mathbf{C}^{-1} \left( \mathbf{w} - \mathbf{E}^T \Delta_c \right)
 $$
 
-Read more about bundle adjustment [here](https://www.cs.cmu.edu/~kaess/vslam_cvpr14/media/VSLAM-Tutorial-CVPR14-A13-BundleAdjustment.pdf).
+## Results
 
-## Output
+The reprojection error is the distance in the photo between a detected keypoint and the place where its 3D point lands. It was measured by running [SFM_main.py](https://github.com/kumar-abhina/Structure-From-Motion_using_Bundle_Adjustment/blob/main/SFM_main.py) on the 24 photos, which gives 1,130 points and 2,843 observations:
 
-The complete working code is in [SFM_main.py](https://github.com/kumar-abhina/Structure-From-Motion_using_Bundle_Adjustment/blob/main/SFM_main.py) in the GitHub repository. Below is the output I got using bundle adjustment. The 3D structure somewhat resembles that of Buddha. The optimizer tried to minimize the reprojection error up to 420 pixels which is still more as the 3D points are scaled.
+|              | Before bundle adjustment | After   |
+| ------------ | ------------------------ | ------- |
+| Median error | 0.79 px                  | 0.71 px |
+| Mean error   | 2.61 px                  | 1.37 px |
+| RMS error    | 15.0 px                  | 9.0 px  |
+
+Most points fit to less than a pixel. A few wrong matches fit very badly, by up to 467 px after the adjustment, and they dominate the RMS error.
 
 <div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
@@ -162,37 +155,9 @@ The complete working code is in [SFM_main.py](https://github.com/kumar-abhina/St
   Camera poses before (left) and after (right) bundle adjustment.
 </div>
 
-<div class="row justify-content-center">
-  <div class="col-sm-8 mt-3 mt-md-0">
-    {% include figure.liquid path="assets/img/camera_poses.png" title="Camera poses with bundle adjustment (green) and without (red)" alt="Camera poses with bundle adjustment (green) and without (red)" class="img-fluid rounded z-depth-1" zoomable=true %}
-  </div>
-</div>
-<div class="caption">
-  Camera poses with bundle adjustment (green) and without it (red).
-</div>
+## Limitations
 
-## How the 3D points are obtained
-
-So the steps followed for creating the 3D points are as follows:
-
-1. For first pair of images the 3D point cloud is initialised.
-   - The keypoints are obtained using SIFT with `nfeatures=5000` and `nOctaveLayers=3`.
-   - The matches are obtained using `cv2.FlannBasedMatcher()`.
-   - The matches are filtered using `cv2.RANSAC` and `cv2.findEssentialMat()`.
-   - The camera pose is obtained using `cv2.recoverPose()`.
-   - The 3D points are obtained using `cv2.triangulatePoints()`.
-   - A dictionary and a class object for 3d points had been maintained throughout the code, where for every 3D point its corresponding 2D points in which it is visible is stored.
-2. For the next pair of images, the 3D points are obtained as follows:
-
-   - The keypoints are obtained using SIFT with `nfeatures=5000` and `nOctaveLayers=3`.
-   - The matches are obtained using `cv2.FlannBasedMatcher()`.
-   - The matches are filtered using `cv2.RANSAC`.
-   - Then an exhaustive search is performed to find if the filtered keypoints were previously in the dictionary or not, if not then it is added to the dictionary. If it was in the dictionary then its corresponding 3D point and its index is obtained.
-   - The new keypoints are again filtered based on the found matched points from the dictionary.
-   - Those points are used to obtain the relative Camera poses and this time `cv2.solvePnPRansac()`
-   - For the obtained rotation and translation, the 3D points are triangulated using `cv2.triangulatePoints()`.
-   - The new 3D points are added to the dictionary and the corresponding 2D points are added to the class object, after checking if the 3D point is already in the dictionary or not.
-
-3. The above steps are repeated for all the pairs of images. And finally Bundle Adjustment is performed using `gtsam` library.
-
-The graph optimization was able to reduce the pixel reprojection error from 1400 to 600 pixels, which is still more. The reason for this is that the 3D points are scaled. The 3D points are scaled because the camera poses are obtained using `cv2.solvePnPRansac()` which gives the camera pose up to a scale factor. So the 3D points are scaled. The graph optimization tries to minimize the reprojection error by adjusting the camera poses and the 3D points. But as the 3D points are scaled, the optimizer is not able to reduce the reprojection error below 600 pixels.
+- **The camera matrix is a guess.** The focal length is set to 1,500 px and is not calibrated, so the shape can be distorted.
+- **The scale is arbitrary.** The axes in the plots are not in meters.
+- **Wrong matches stay in.** The projection factors have no robust loss, so a few outliers pull on the result.
+- **Only neighboring photos are matched.** Nothing connects the last photos back to the first ones.
