@@ -8,140 +8,161 @@ importance: 1
 category: work
 ---
 
-<a href="https://github.com/kumar-abhina/Structure-From-Motion_using_Bundle_Adjustment">GitHub</a> \
-This project details a novel approach for Structure from Motion based on optical flow and factorization for the reconstruction of surfaces with few textures.
-An original image search and grouping strategy allows the reconstruction of each 3D scene point using a large set of 2D homologous points extracted from a reference image
-and its superimposed images acquired from different viewpoints. \
-Factorization method based on Cholesky decomposition was used here. The features were detected using SIFT feature detection. \
-After these features were detected the **Sparse Optical Flow** was used to track these features over the images. \
-**Sparse Optical Flow** - Let's assume you have a pixel with intensity function as $$I(x,y,t)$$ where x,y is the pixel coordinate and t is the time frame. Now after a certain amount of time, the pixel intensity shifted to a new location, then the new location of this pixel intensity will be equal to...
+<a href="https://github.com/kumar-abhina/Structure-From-Motion_using_Bundle_Adjustment">GitHub</a>
 
-$$
-    I(x,y,t) = I(x + \Delta x,y + \Delta y,t + \Delta t)
-$$
+## Overview
 
-Using Taylor series expansion we can rewrite the equation as.
+This project reconstructs a 3D point cloud of a Buddha statue, and the pose of the camera for every photo, from a sequence of 24 images. The pipeline finds matching points between images, computes the camera motion, triangulates 3D points, and finally refines everything together with bundle adjustment in GTSAM.
 
-$$
-    I(x,y,t) - I(x + \Delta x,y + \Delta y,t + \Delta t) = 0
-$$
-
-$$
-    I_x' u + I_y' v = -I_t'
-$$
-
-Where $$u = \frac{dx}{dt}$$ and $$v = \frac{dy}{dt}$$
-Hence the pixel motion between two consecutive frames can be written as.
-
-$$
-    I_1 - I_2 \approx I_x' u + I_y' v + I_t'
-$$
-
-<div class="row mt-3">
-    <div class="col-sm mt-3 mt-md-0">
-        {% include video.liquid path="assets/img/SFM/SFM_pipeline.webm" class="img-fluid rounded z-depth-1" controls=true autoplay=true muted=true %}
-    </div>
-</div>
-
-The above implementation has the limitations below.
-
-1. Accumulation of errors.
-   - Optical flow methods estimate motion locally on a per-pixel basis, and errors in pixel-level motion estimates can accumulate over time, leading to drift in the reconstructed 3D structure.
-2. No Global Consistency:
-   - Optical flow lacks global consistency across frames, making it challenging to ensure that the reconstructed 3D structure maintains accuracy and coherence over time.
-
-Bundle Adjustment (BA) solves these errors and performs global optimization.
-
-# A brief note on Bundle Adjustment.
-
-BA is a non-linear method for solving the problem of simultaneously refining a set of initial camera and 3D scene parameters, so that the projected 3D points are as close as possible to the observed 2D points. The goal is to minimize the reprojection error. The reprojection error is the difference between the projected 3D points and the observed 2D points. The reprojection error is minimized using Levenberg-Marquardt algorithm. The reprojection error is given by:
-
-$$
-    \epsilon = \sum_{i=1}^{N} \sum_{j=1}^{M} \left\| \mathbf{u}_{ij} - \pi \left( \mathbf{P}_i \mathbf{X}_j \right) \right\|^2
-$$
-
-, where $$\mathbf{u}_{ij}$$ is the $$j^{th}$$ observed 2D point in the $$i^{th}$$ image, $$\mathbf{P}_i$$ is the camera matrix of the $$i^{th}$$ image and $$\mathbf{X}_j$$ is the $$j^{th}$$ 3D point. $$\pi$$ is the projection function which projects the 3D point to the image plane. The projection function is given by:
-
-$$
-    \pi \left( \mathbf{P_i} \mathbf{X_j} \right) = \frac{1}{\mathbf{P_{i_{3}}} \mathbf{X_{j_{3}}}} \begin{bmatrix} \mathbf{P_{i_{1}}} \mathbf{X_{j_{1}}} \\ \mathbf{P_{i_{2}}} \mathbf{X_{j_{2}}} \end{bmatrix}
-$$
-
-Now the measurement variable $$\mathbf{z}$$ is given by:
-
-$$
-    \mathbf{z} = h \left( \mathbf{u}_{ij}, \mathbf{X}_j \right)
-$$
-
-, where $$h$$ is the measurement function which is given by:
-
-$$
-    h (\mathbf{u_{ij}}, \mathbf{X_j}) = \mathbf{u_{ij}} - \pi( \mathbf{P_i} \mathbf{X_j} )
-$$
-
-Furthermore, the Jacobian of the measurement function is given by:
-
-$$
-    \mathbf{H} =
-    \begin{bmatrix}
-        \frac{\partial h_1}{\partial \mathbf{P}_i} & \frac{\partial h_1}{\partial \mathbf{X}_j} \\
-        \frac{\partial h_2}{\partial \mathbf{P}_i} & \frac{\partial h_2}{\partial \mathbf{X}_j}
-    \end{bmatrix}
-$$
-
-The error function is given by:
-
-$$
-    \mathbf{e} = \mathbf{z} - h \left( \mathbf{u}_{ij}, \mathbf{X}_j \right)
-$$
-
-The main idea is to minimize this error function which is a non-linear function. We can use any other non-linear optimization methods like Gauss-Newton, Levenberg-Marquardt, etc. I have used Levenberg-Marquardt algorithm provided by the GTSAM library. For this specific problem there are two Jacobians formed, which are nothing but the partial derivatives of the poses and landmarks. The Jacobian of the poses is given by:
-
-$$
-    \frac{\partial \mathbf{e}}{\partial \mathbf{P}_i} = \frac{\partial \mathbf{e}}{\partial \mathbf{z}} \frac{\partial \mathbf{z}}{\partial \mathbf{P}_i} = - \frac{\partial \mathbf{e}}{\partial \mathbf{z}} \frac{\partial h}{\partial \mathbf{P}_i}
-$$
-
-The Jacobian of the landmarks is given by:
-
-$$
-    \frac{\partial \mathbf{e}}{\partial \mathbf{X}_j} = \frac{\partial \mathbf{e}}{\partial \mathbf{z}} \frac{\partial \mathbf{z}}{\partial \mathbf{X}_j} = - \frac{\partial \mathbf{e}}{\partial \mathbf{z}} \frac{\partial h}{\partial \mathbf{X}_j}
-$$
-
-We combine the Jacobians of the poses and landmarks to form the Hessian Matrix used in either Gauss-Newton or Levenberg-Marquardt algorithm. The Hessian Matrix is given by:
-
-$$
-    \mathbf{H} = \mathbf{J}^T \mathbf{J}
-$$
-
-, where $$\mathbf{J}$$ is the Jacobian matrix. The Jacobian matrix is given by:
-
-$$
-    \mathbf{J} = \begin{bmatrix} \frac{\partial \mathbf{e}}{\partial \mathbf{P}_1} & \frac{\partial \mathbf{e}}{\partial \mathbf{P}_2} & \cdots & \frac{\partial \mathbf{e}}{\partial \mathbf{P}_N} & \frac{\partial \mathbf{e}}{\partial \mathbf{X}_1} & \frac{\partial \mathbf{e}}{\partial \mathbf{X}_2} & \cdots & \frac{\partial \mathbf{e}}{\partial \mathbf{X}_M} \end{bmatrix}
-$$
-
-Dealing with this Hessian matrix is computationally expensive, as even for small number of poses this matrix can get dense. So we use the Schur Complement to reduce the size of the Hessian matrix or basically make it sparse in a way without losing any information.
-
-Read more about Bundle Adjustment [here](https://www.cs.cmu.edu/~kaess/vslam_cvpr14/media/VSLAM-Tutorial-CVPR14-A13-BundleAdjustment.pdf).
-
-The GitHub repository linked above contains the code for this project. As it was difficult to write and visualise the results in `.ipynb` file, the complete working code is written in the [main.py](https://gitlab.com/mewada.y/eece7150/-/blob/main/HW5/Scripts/main.py?ref_type=heads) file. Below is the output I got using bundle adjustment. The 3D structure somewhat resembles that of Buddha. The optimizer tried to minimize the reprojection error up to 420 pixels which is still more as the 3D points are scaled.
-
-# Output
-
-<div class="row">
-  <div class="column">
-    <img src="/assets/img/SFM/output.png" alt="Point cloud and camera poses before bundle adjustment" width="700" class="img-fluid">
-  </div>
-  <div class="column">
-    <img src="/assets/img/SFM/after_BA_pointcloud_and_camera.png" alt="Point cloud and camera poses after bundle adjustment" width="700" class="img-fluid">
-  </div>
-  <div class="column">
-    <img src="/assets/img/SFM/camera_pose_after_BA.png" alt="Camera poses after bundle adjustment" width="700" class="img-fluid">
-  </div>
-  <div class="column">
-    <img src="/assets/img/camera_poses.png" alt="Camera poses with bundle adjustment (green) and without (red)" width="700" class="img-fluid">
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include video.liquid path="assets/img/SFM/SFM_pipeline.webm" class="img-fluid rounded z-depth-1" controls=true autoplay=true muted=true %}
   </div>
 </div>
 
-# How 3D points are obtained in this code?
+## First approach: optical flow and factorization
+
+My [previous implementation](https://github.com/yashmewada9618/Structure-From-Motion-by-factorization) detected SIFT features, tracked them with sparse optical flow, and recovered the structure with a factorization method based on Cholesky decomposition.
+
+Optical flow assumes that a point keeps its brightness while it moves. A pixel with intensity $$I(x, y, t)$$ that moves by $$(\Delta x, \Delta y)$$ in time $$\Delta t$$ satisfies:
+
+$$
+I(x, y, t) = I(x + \Delta x, y + \Delta y, t + \Delta t)
+$$
+
+The first-order Taylor expansion of the right side is:
+
+$$
+I(x + \Delta x, y + \Delta y, t + \Delta t) \approx I(x, y, t) + I_x \Delta x + I_y \Delta y + I_t \Delta t
+$$
+
+Subtracting $$I(x, y, t)$$ and dividing by $$\Delta t$$ gives the optical flow equation, with $$u = \frac{dx}{dt}$$ and $$v = \frac{dy}{dt}$$:
+
+$$
+I_x u + I_y v = -I_t
+$$
+
+This is one equation with two unknowns, so the Lucas-Kanade method solves it by least squares over a small window around each feature.
+
+This approach has two limitations:
+
+1. **Accumulation of errors.** Optical flow estimates motion locally, so small errors add up over time and the reconstructed structure drifts.
+2. **No global consistency.** Nothing ensures that the structure stays accurate and coherent across all frames.
+
+Bundle adjustment solves these errors with a global optimization.
+
+## Two-view geometry
+
+Two matching points $$x_1$$ and $$x_2$$, in normalized image coordinates, satisfy the epipolar constraint. The essential matrix $$E$$ holds the rotation $$R$$ and translation $$t$$ between the two cameras:
+
+$$
+x_2^T E \, x_1 = 0, \qquad E = [t]_\times R
+$$
+
+RANSAC estimates $$E$$ and removes wrong matches. Decomposing $$E$$ gives $$R$$ and $$t$$, but $$t$$ only up to scale.
+
+With the projection matrices $$P_1$$ and $$P_2$$ known, each 3D point $$X$$ follows from its two pixels. Each view gives two linear equations, where $$P^{(k)}$$ is row $$k$$ of $$P$$:
+
+$$
+\left( u \, P^{(3)} - P^{(1)} \right) X = 0, \qquad \left( v \, P^{(3)} - P^{(2)} \right) X = 0
+$$
+
+Stacking both views gives $$A X = 0$$, which is solved with the singular value decomposition of $$A$$.
+
+## Bundle adjustment
+
+Bundle adjustment refines all camera poses and all 3D points together, so that the projected points are as close as possible to the observed ones. It minimizes the reprojection error:
+
+$$
+\epsilon = \sum_{i=1}^{N} \sum_{j=1}^{M} \left\Vert \mathbf{u}_{ij} - \pi \left( \mathbf{P}_i \mathbf{X}_j \right) \right\Vert^2
+$$
+
+Here $$\mathbf{u}_{ij}$$ is the observed position of point $$j$$ in image $$i$$, $$\mathbf{P}_i$$ is the camera matrix of image $$i$$ and $$\mathbf{X}_j$$ is the 3D point. Only the points that are visible in an image count. The function $$\pi$$ projects to pixels by dividing by the third row:
+
+$$
+\pi \left( \mathbf{P}_i \mathbf{X}_j \right) = \frac{1}{\mathbf{P}_i^{(3)} \mathbf{X}_j} \begin{bmatrix} \mathbf{P}_i^{(1)} \mathbf{X}_j \\ \mathbf{P}_i^{(2)} \mathbf{X}_j \end{bmatrix}
+$$
+
+### Jacobians
+
+The error of one observation is $$\mathbf{e}_{ij} = \mathbf{u}_{ij} - \pi(\mathbf{P}_i \mathbf{X}_j)$$. It is not linear, so each iteration linearizes it. With $$(x, y, z)$$ the point in the camera frame and $$f$$ the focal length, the derivative of the projection is:
+
+$$
+\frac{\partial \pi}{\partial (x, y, z)} = \begin{bmatrix} \frac{f}{z} & 0 & -\frac{f x}{z^2} \\ 0 & \frac{f}{z} & -\frac{f y}{z^2} \end{bmatrix}
+$$
+
+The chain rule then gives two blocks, one for the pose and one for the landmark:
+
+$$
+\mathbf{A}_{ij} = \frac{\partial \mathbf{e}_{ij}}{\partial \mathbf{P}_i} \in \mathbb{R}^{2 \times 6}, \qquad \mathbf{B}_{ij} = \frac{\partial \mathbf{e}_{ij}}{\partial \mathbf{X}_j} \in \mathbb{R}^{2 \times 3}
+$$
+
+Stacking them for all observations gives the full Jacobian $$\mathbf{J}$$, with one block of columns per pose and per point.
+
+### Levenberg-Marquardt
+
+Each iteration solves for an update $$\Delta$$ of all poses and points. The Hessian is approximated by $$\mathbf{H} = \mathbf{J}^T \mathbf{J}$$:
+
+$$
+\left( \mathbf{J}^T \mathbf{J} + \lambda \mathbf{I} \right) \Delta = -\mathbf{J}^T \mathbf{e}
+$$
+
+A small $$\lambda$$ gives a fast Gauss-Newton step, and a large $$\lambda$$ gives a careful gradient descent step. The optimizer lowers $$\lambda$$ after a step that reduces the error, and raises it otherwise. I used the implementation in GTSAM.
+
+### Schur complement
+
+There are far more points than cameras, so this system is large. It has a useful structure, though. No two points share an observation, so the block $$\mathbf{C}$$ for the points is block diagonal and cheap to invert:
+
+$$
+\begin{bmatrix} \mathbf{B} & \mathbf{E} \\ \mathbf{E}^T & \mathbf{C} \end{bmatrix} \begin{bmatrix} \Delta_c \\ \Delta_p \end{bmatrix} = \begin{bmatrix} \mathbf{v} \\ \mathbf{w} \end{bmatrix}
+$$
+
+Eliminating the points leaves a small system for the cameras only. The points follow by back substitution, and no information is lost:
+
+$$
+\left( \mathbf{B} - \mathbf{E} \mathbf{C}^{-1} \mathbf{E}^T \right) \Delta_c = \mathbf{v} - \mathbf{E} \mathbf{C}^{-1} \mathbf{w}, \qquad \Delta_p = \mathbf{C}^{-1} \left( \mathbf{w} - \mathbf{E}^T \Delta_c \right)
+$$
+
+Read more about bundle adjustment [here](https://www.cs.cmu.edu/~kaess/vslam_cvpr14/media/VSLAM-Tutorial-CVPR14-A13-BundleAdjustment.pdf).
+
+## Output
+
+The complete working code is in [SFM_main.py](https://github.com/kumar-abhina/Structure-From-Motion_using_Bundle_Adjustment/blob/main/SFM_main.py) in the GitHub repository. Below is the output I got using bundle adjustment. The 3D structure somewhat resembles that of Buddha. The optimizer tried to minimize the reprojection error up to 420 pixels which is still more as the 3D points are scaled.
+
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/img/SFM/output.png" title="Point cloud and camera poses before bundle adjustment" alt="Point cloud and camera poses before bundle adjustment" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/img/SFM/after_BA_pointcloud_and_camera.png" title="Point cloud and camera poses after bundle adjustment" alt="Point cloud and camera poses after bundle adjustment" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+</div>
+<div class="caption">
+  Point cloud and camera poses before (left) and after (right) bundle adjustment.
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/img/SFM/camera_pose_BeforeBA.png" title="Camera poses before bundle adjustment" alt="Camera poses before bundle adjustment" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/img/SFM/camera_pose_after_BA.png" title="Camera poses after bundle adjustment" alt="Camera poses after bundle adjustment" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+</div>
+<div class="caption">
+  Camera poses before (left) and after (right) bundle adjustment.
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-sm-8 mt-3 mt-md-0">
+    {% include figure.liquid path="assets/img/camera_poses.png" title="Camera poses with bundle adjustment (green) and without (red)" alt="Camera poses with bundle adjustment (green) and without (red)" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+</div>
+<div class="caption">
+  Camera poses with bundle adjustment (green) and without it (red).
+</div>
+
+## How the 3D points are obtained
 
 So the steps followed for creating the 3D points are as follows:
 
