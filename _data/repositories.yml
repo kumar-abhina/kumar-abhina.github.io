@@ -17,9 +17,9 @@ github_repos:
   - repo: kumar-abhina/Pose-Estimation-using-Kalman-Filters
     description: Vehicle pose estimation from GPS and IMU data using Kalman filters.
     language: Python
-  - repo: kumar-abhina/Navigation_Stack_using-IMU-And-GPS
-    description: A navigation stack using GPS and IMU, with an introduction to sensor fusion.
-    language: Python
+  - repo: kumar-abhina/Robot-Sensing
+    description: GPS, RTK and IMU drivers in ROS, sensor noise, dead reckoning of a car, and photo panoramas.
+    language: Jupyter Notebook
   - repo: kumar-abhina/3D-Lidar_AND_RGB-Camera-Sensor-Fusion
     description: Fusion of 3D LiDAR point clouds with semantic segmentation from an RGB camera.
     language: Python
