@@ -73,5 +73,13 @@
     {% include scripts/jekyll_tabs.liquid %}
     {% include scripts/back_to_top.liquid %}
     {% include scripts/search.liquid %}
+    {% if page.animations %}
+      <!-- 3D arm and project animations -->
+      <script defer src="{{ '/assets/js/arm3d.js' | relative_url | bust_file_cache }}"></script>
+      <script defer src="{{ '/assets/js/animations.js' | relative_url | bust_file_cache }}"></script>
+      {% if page.layout == 'about' %}
+        <script defer src="{{ '/assets/js/hero.js' | relative_url | bust_file_cache }}"></script>
+      {% endif %}
+    {% endif %}
   </body>
 </html>

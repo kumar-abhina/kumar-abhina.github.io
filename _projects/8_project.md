@@ -6,6 +6,9 @@ img: assets/Projects/Hybrid_astar/result.png
 tags: formatting math
 importance: 8
 category: work
+anim: hybrid
+featured: 3
+animations: true
 ---
 
 <a href="https://github.com/kumar-abhina/Motion_planning_hybrid-Astar">GitHub</a>
@@ -105,6 +108,12 @@ These estimates can be higher than the true cost, so the path is not guaranteed 
 ### Collision check
 
 The four corners of the car are computed from its pose, and five points along each edge are looked up in the occupancy grid. If one of them is occupied or outside the map, the pose is rejected.
+
+{% include animation.liquid scene="hybrid" label="The planner searches through a map with four obstacles, finds a path, and the car drives along it" legend="blue:Arcs the planner tried|orange:Path|ink:Car outline" %}
+
+<div class="caption">
+  The real search of this planner on its example map, in the order in which it expanded the nodes. The car then drives the path it found, including the short reverse moves at the start and near the goal.
+</div>
 
 ## Result
 

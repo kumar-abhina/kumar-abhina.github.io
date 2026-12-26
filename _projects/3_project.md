@@ -6,6 +6,8 @@ img: assets/Projects/image_stiching/church.gif
 tags: formatting math
 importance: 3
 category: work
+anim: stitching
+animations: true
 ---
 
 <a href="https://github.com/yashmewada9618/Image-Mosaicing">GitHub</a>
@@ -13,6 +15,12 @@ category: work
 ## Overview
 
 This project demonstrates the creation of a seamless panoramic image from a set of 5 images captured by rotating the camera at one place and refining the Homography estimation between them for image stitching task. The process leverages robust feature detection, matching, homography estimation with RANSAC, and final image stitching with blending techniques to minimize seams.
+
+{% include animation.liquid scene="stitching" label="Five photos of a church fly from a row into one panorama" %}
+
+<div class="caption">
+  The five photos and the homographies between them, estimated again for this animation with SIFT matches and RANSAC. The middle photo stays as it is, and the others are warped into its view.
+</div>
 
 ## Pipeline Details
 

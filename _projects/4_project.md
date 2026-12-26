@@ -6,6 +6,8 @@ img: assets/Projects/Imu_and_gps/LPF_HPF_Complementary.png
 tags: formatting math
 importance: 4
 category: work
+anim: magnetometer
+animations: true
 ---
 
 <a href="https://github.com/kumar-abhina/Navigation_Stack_using-IMU-And-GPS">GitHub: navigation stack</a>
@@ -29,6 +31,12 @@ A magnetometer measures the magnetic field around it, which gives the heading re
 
 - **Hard iron:** objects that make their own magnetic field and move with the sensor, such as a speaker or magnetized iron, add a constant bias. The circle keeps its shape, but its center moves.
 - **Soft iron:** metals such as nickel and iron bend the existing field. The circle becomes an ellipse, which can also be rotated.
+
+{% include animation.liquid scene="magnetometer" label="Magnetometer readings form an off-center ellipse, move to the origin and become a circle" legend="blue:Magnetometer readings|orange:Circle around zero" %}
+
+<div class="caption">
+  Both corrections on the recorded readings. This animation finds the center and the ellipse with a least squares fit, so its numbers differ slightly from the ones below.
+</div>
 
 ### Hard-iron calibration
 

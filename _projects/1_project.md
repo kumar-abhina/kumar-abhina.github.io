@@ -6,6 +6,9 @@ img: /assets/img/SFM/SFM_thumb.gif
 tags: formatting math
 importance: 1
 category: work
+clip: SFM
+featured: 4
+animations: true
 ---
 
 <a href="https://github.com/kumar-abhina/Structure-From-Motion_using_Bundle_Adjustment">GitHub</a>
@@ -82,6 +85,12 @@ Here $$\mathbf{u}_{ij}$$ is the observed position of point $$j$$ in image $$i$$,
 $$
 \pi \left( \mathbf{P}_i \mathbf{X}_j \right) = \frac{1}{\mathbf{P}_i^{(3)} \mathbf{X}_j} \begin{bmatrix} \mathbf{P}_i^{(1)} \mathbf{X}_j \\ \mathbf{P}_i^{(2)} \mathbf{X}_j \end{bmatrix}
 $$
+
+{% include animation.liquid scene="bundle" label="Camera poses and 3D points of a house move from a rough guess to the right place" legend="blue:Estimated points|orange:Distance to the true position|ink:Cameras" %}
+
+<div class="caption">
+  A simulated example, not data from this project: eight cameras look at a small house. The first guess is wrong on purpose, and each Levenberg-Marquardt iteration moves the cameras and points until the projections match.
+</div>
 
 ### Jacobians
 
