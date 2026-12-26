@@ -2,6 +2,9 @@
  * Look of the site. The colors come from the xArm on the home page: cobalt and
  * orange links on a deep blue. Archivo is a variable font, so headings use its
  * wide cut and body text its normal cut.
+ *
+ * Sizes that mix units, such as 1rem + 3vw, go through a custom property: the
+ * CSS minifier breaks them inside clamp() and max().
  ******************************************************************************/
 
 @font-face {
@@ -170,7 +173,8 @@ body > .container.mt-5 {
   .post-title {
     max-width: 22ch;
     margin-bottom: 0.75rem;
-    font-size: clamp(2rem, calc(1.3rem + 3vw), 3.5rem);
+    --fluid: calc(1.3rem + 3vw);
+    font-size: clamp(2rem, var(--fluid), 3.5rem);
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.06;
@@ -252,7 +256,6 @@ body > .container.mt-5 {
 // Home page
 
 .hero {
-  // The minifier drops the spaces around + and - unless they sit directly inside calc().
   --hero-height: calc(100svh - 56px);
   --gutter: calc(50vw - #{$max-content-width * 0.5 - 15px});
   position: relative;
@@ -283,7 +286,8 @@ body > .container.mt-5 {
   h1 {
     position: relative;
     margin: 0;
-    font-size: clamp(3.25rem, calc(1.2rem + 8.6vw), 7rem);
+    --fluid: calc(1.2rem + 8.6vw);
+    font-size: clamp(3.25rem, var(--fluid), 7rem);
     font-stretch: 125%;
     font-weight: 800;
     letter-spacing: -0.035em;
@@ -299,7 +303,8 @@ body > .container.mt-5 {
     position: relative;
     margin: 1.25rem 0 1.5rem;
     color: var(--band-soft);
-    font-size: clamp(1.125rem, calc(1rem + 0.7vw), 1.5rem);
+    --fluid: calc(1rem + 0.7vw);
+    font-size: clamp(1.125rem, var(--fluid), 1.5rem);
   }
 
   .hero-links {
