@@ -6,6 +6,7 @@ img: assets/Projects/image_stiching/church.gif
 tags: formatting math
 importance: 3
 category: work
+anim: stitching
 animations: true
 ---
 

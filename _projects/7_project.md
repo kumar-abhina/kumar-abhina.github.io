@@ -6,6 +6,7 @@ img: assets/Projects/Unitree_G1/thumbnail.gif
 tags: formatting math
 importance: 5
 category: work
+clip: G1
 featured: 2
 ---
 

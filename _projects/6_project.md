@@ -6,6 +6,7 @@ tags: imitation learning, interaction warping, shape warping, robotics
 img: assets/Publication/biza23oneshot.gif
 importance: 6
 category: work
+clip: one_shot
 featured: 5
 ---
 

@@ -616,5 +616,21 @@
     }
   }
 
+  // Short clips on project cards play once when they come into view, and again on hover.
+  const clips = new IntersectionObserver(
+    (entries) =>
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        clips.unobserve(target);
+        target.play().catch(() => {});
+      }),
+    { threshold: 0.5 }
+  );
+  document.querySelectorAll(".project-clip").forEach((clip) => {
+    if (REDUCED) return;
+    clips.observe(clip);
+    clip.closest("a").addEventListener("pointerenter", () => clip.play().catch(() => {}));
+  });
+
   window.projectAnimations = [...document.querySelectorAll("[data-anim]")].map((figure) => new Player(figure));
 })();

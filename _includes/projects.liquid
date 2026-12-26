@@ -4,7 +4,10 @@
   href="{% if project.redirect %}{{ project.redirect }}{% else %}{{ project.url | relative_url }}{% endif %}"
 >
   <div class="project-picture">
-    {% if project.img %}
+    {% if project.clip %}
+      {% assign clip_path = project.clip | prepend: '/assets/img/thumbs/' | relative_url %}
+      <video class="project-clip" src="{{ clip_path }}.mp4" poster="{{ clip_path }}.jpg" preload="none" muted playsinline aria-hidden="true"></video>
+    {% elsif project.img %}
       {% include figure.liquid loading="lazy" path=project.img sizes="(min-width: 640px) 700px, 95vw" alt="" %}
     {% endif %}
     {% if project.anim %}

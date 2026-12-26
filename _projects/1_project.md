@@ -6,6 +6,7 @@ img: /assets/img/SFM/SFM_thumb.gif
 tags: formatting math
 importance: 1
 category: work
+clip: SFM
 featured: 4
 animations: true
 ---

@@ -6,6 +6,7 @@ img: assets/Projects/Panda_arm_RL/DDPG_episodes/5.gif
 tags: formatting math
 importance: 5
 category: work
+clip: panda
 ---
 
 In this project, we explore cutting‐edge reinforcement learning (RL) algorithms to control the Panda Arm, a highly dexterous robotic manipulator. Our aim is to leverage RL techniques to enable adaptive and precise control in complex manipulation tasks. We have implemented two state‐of‐the‐art algorithms: Deep Deterministic Policy Gradient (DDPG) and Proximal Policy Optimization (PPO).
