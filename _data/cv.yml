@@ -69,7 +69,7 @@
 - title: Academic Projects
   type: time_table
   contents:
-    - title: <a href="https://kumar-abhina.github.io/projects/1_project/  ">Structure from Motion using Bundle Adjustment</a>
+    - title: <a href="https://kumar-abhina.github.io/projects/1_project/">Structure from Motion using Bundle Adjustment</a>
       year: Sept 2024 - Dec 2024
       description:
         - "Implemented classical 3D reconstruction on an NVIDIA Jetson Nano with ~100 images."

@@ -1,14 +1,28 @@
 github_users:
-  - torvalds
-  - alshedivat
-
-repo_description_lines_max: 2
+  - kumar-abhina
 
 github_repos:
-  - alshedivat/al-folio
-  - jekyll/jekyll
-  - twbs/bootstrap
-  - jquery/jquery
-  - FortAwesome/Font-Awesome
-  - mathjax/MathJax
-  - jpswalsh/academicons
+  - repo: kumar-abhina/Unitree_G1_dev
+    description: Arm IK, keyboard control, RealSense streaming and LiDAR SLAM tools for the Unitree G1 humanoid.
+    language: Python
+  - repo: kumar-abhina/Xarm-controller
+    description: Easy-to-use IK control for the xArm, with simulation and hardware support.
+    language: Python
+  - repo: kumar-abhina/Motion_planning_hybrid-Astar
+    description: Path planning for car-like robots using Hybrid A*.
+    language: Python
+  - repo: kumar-abhina/Structure-From-Motion_using_Bundle_Adjustment
+    description: 3D reconstruction from a sequence of images, with bundle adjustment and graph optimization.
+    language: Jupyter Notebook
+  - repo: kumar-abhina/Pose-Estimation-using-Kalman-Filters
+    description: Vehicle pose estimation from GPS and IMU data using Kalman filters.
+    language: Python
+  - repo: kumar-abhina/Navigation_Stack_using-IMU-And-GPS
+    description: A navigation stack using GPS and IMU, with an introduction to sensor fusion.
+    language: Python
+  - repo: kumar-abhina/3D-Lidar_AND_RGB-Camera-Sensor-Fusion
+    description: Fusion of 3D LiDAR point clouds with semantic segmentation from an RGB camera.
+    language: Python
+  - repo: kumar-abhina/Pytorch_learning-and-Projects
+    description: PyTorch tutorials and projects, from tensor basics to VAE, DCGAN and ESRGAN.
+    language: Python
