@@ -2,6 +2,17 @@
 {% assign parts = include.path | split: '.' %}
 {% assign ext = parts.last %}
 
+{% comment %} Resized webp files exist only for images under the imagemagick input directories {% endcomment %}
+{% assign has_resized = false %}
+{% assign clean_path = include.path | remove_first: '/' %}
+{% assign first_char = include.path | slice: 0 %}
+{% if first_char != '/' %}{% assign clean_path = include.path %}{% endif %}
+{% for dir in site.imagemagick.input_directories %}
+  {% assign dir_size = dir | size %}
+  {% assign path_start = clean_path | slice: 0, dir_size %}
+  {% if path_start == dir %}{% assign has_resized = true %}{% endif %}
+{% endfor %}
+
 <figure
   {% if include.slot %}
     slot="{{ include.slot }}"
@@ -13,7 +24,7 @@
       See https://www.debugbear.com/blog/responsive-images#w-descriptors-and-the-sizes-attribute and
       https://developer.mozilla.org/en-US/docs/Learn/HTML/Multimedia_and_embedding/Responsive_images for info on defining 'sizes' for responsive images
     -->
-    {% if site.imagemagick.enabled %}
+    {% if site.imagemagick.enabled and has_resized %}
       <source
         class="responsive-img-srcset"
         {% if ext == 'gif' or ext == 'jpeg' or ext == 'jpg' or ext == 'png' or ext == 'tiff' %}

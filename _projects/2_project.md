@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Autonomous navigation and SLAM with turtlebot3
-description: a project with autonmous navigation of slam and apriltag detction for hence making a resuce robot for recon missions in a simulated diaster zone
+description: Autonomous navigation with SLAM and AprilTag detection, for a rescue robot on recon missions in a simulated disaster zone
 img: assets/Projects/Turtlebot_slam/T10.jpg
 tags: formatting math
 importance: 2
@@ -9,8 +9,9 @@ category: work
 
 ---
 
-Introduction
-In recent years, mobile robots have proven invaluable for **disaster respons** by enabling safe and efficient reconnaissance of dangerous environments. This project implements a 0**TurtleBot3** with **SLAM** and **AprilTag** detection in ROS to identify and localize “victims” (AprilTags) in an unknown environment.
+## Introduction
+
+In recent years, mobile robots have proven invaluable for **disaster response** by enabling safe and efficient reconnaissance of dangerous environments. This project implements a **TurtleBot3** with **SLAM** and **AprilTag** detection in ROS to identify and localize “victims” (AprilTags) in an unknown environment.
 
 ## Problem Statement
 Emergency scenarios like collapsed buildings or hazardous areas often require robots to:
@@ -21,13 +22,13 @@ Our approach simultaneously builds a SLAM map while detecting AprilTags using a 
 
 <div class="row">
     <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid loading="eager" path="/assets/Projects/Turtlebot_slam/T1.jpg" title="example image" class="img-fluid rounded z-depth-1" %}czxvbNM<>
+        {% include figure.liquid loading="eager" path="/assets/Projects/Turtlebot_slam/T1.jpg" title="Network architecture" class="img-fluid rounded z-depth-1" %}
     </div>
     <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid loading="eager" path="/assets/Projects/Turtlebot_slam/T2.jpg" title="example image" class="img-fluid rounded z-depth-1" %}
+        {% include figure.liquid loading="eager" path="/assets/Projects/Turtlebot_slam/T2.jpg" title="Test area with AprilTags" class="img-fluid rounded z-depth-1" %}
     </div>
     <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid loading="eager" path="/assets/Projects/Turtlebot_slam/T11.jpg" title="example image" class="img-fluid rounded z-depth-1" %}
+        {% include figure.liquid loading="eager" path="/assets/Projects/Turtlebot_slam/T11.jpg" title="TurtleBot3 and AprilTags in the lab" class="img-fluid rounded z-depth-1" %}
     </div>
 </div>
 
@@ -97,7 +98,8 @@ Ideally, use a dedicated **LiDAR–camera extrinsic calibration** tool for accur
 
 ### Motion Model
 Given differential drive kinematics, the robot’s position in the world frame evolves as:
-\[
+
+$$
 \begin{bmatrix}
 \dot{x} \\
 \dot{y} \\
@@ -113,8 +115,9 @@ Given differential drive kinematics, the robot’s position in the world frame e
 \frac{r}{2}(\dot{\phi}_r + \dot{\phi}_l) \\
 \frac{r}{w}(\dot{\phi}_r - \dot{\phi}_l)
 \end{bmatrix}
-\]
-where \(r\) = wheel radius, \(w\) = track width, \(\dot{\phi}_{r,l}\) = right/left wheel angular velocities.
+$$
+
+where $$r$$ = wheel radius, $$w$$ = track width, $$\dot{\phi}_{r,l}$$ = right/left wheel angular velocities.
 
 ---
 
@@ -183,22 +186,4 @@ The project **successfully** demonstrates:
 3. [Cartographer ROS](http://wiki.ros.org/cartographer)  
 4. [Apriltag ROS](http://wiki.ros.org/apriltag_ros)  
 5. [Explore Lite](http://wiki.ros.org/explore_lite)  
-6. [Move Base](http://wiki.ros.org/move_base)  
-
----
-
-**Project Repository**: If you have a GitHub or GitLab link, you can place it here with a `[Project Repo](<URL>)` link.
-
-> **Note**: All images and videos related to robot hardware, Rviz screenshots, or simulation should be placed in your `assets` folder (or a similar structure), then referenced here with standard Markdown syntax:
->
-> ```md
-> ![Robot in Action](/assets/img/robot_action.png)
-> ```
->
-> or
->
-> ```md
-
-> ```
->
-> depending on your website’s setup.
+6. [Move Base](http://wiki.ros.org/move_base)

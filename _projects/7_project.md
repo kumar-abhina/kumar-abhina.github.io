@@ -1,7 +1,7 @@
 ---
 layout: page
-title: Manipulation Stack for the Unitree G1 Robot &Robot learning
-description: Built a custom Python control stack for the Unitree G1 Robot for Inverse kinematics solver, Controller and Motion Planner 
+title: Manipulation Stack and Robot Learning for the Unitree G1
+description: A custom Python control stack for the Unitree G1 robot, with an inverse kinematics solver, controller and motion planner
 img: assets/Projects/Unitree_G1/thumbnail.gif
 tags: formatting math
 importance: 5
@@ -19,9 +19,11 @@ The G1’s extra elbow joint gives useful redundancy but complicates IK. I:
 1. **Modelled the arm in Pinocchio** to obtain fast analytical Jacobians and geometry trees.  
 2. Formulated IK as a **non-linear least-squares** problem in CasADi:  
 
-   \[
+
+   $$
    \min_{\boldsymbol{q}} \; \|\, f(\boldsymbol{q}) - \mathbf{x}_{\text{goal}} \|_2^2
-   \]
+   $$
+
    subject to joint limits, self-collision inequality constraints, and a **null-space regularizer** that biases solutions toward comfort poses.
 
 3. Solved with **Levenberg–Marquardt** (damped Newton) plus an adaptive λ that shrinks when the solver is near convergence.  
@@ -41,7 +43,7 @@ I implemented an **RRT-Connect-style planner** that calls the IK solver at each 
 Raw way-points are fed into a two-step pipeline:
 
 1. **Cubic-Spline Interpolator** — produces joint trajectories with continuous velocity/acceleration.  
-2. **Time-Optimal Parameterization (TOPP)** — scales the spline to respect joint velocity \( \dot q_{\max} \) and acceleration \( \ddot q_{\max} \) limits.  
+2. **Time-Optimal Parameterization (TOPP)** — scales the spline to respect joint velocity $$\dot q_{\max}$$ and acceleration $$\ddot q_{\max}$$ limits.  
    * Added an **energy-minimizing mode** that lengthens segments with low torques to reduce heat during long horizon tasks.
 
 Result: trajectories that track within 0.1 rad/s and 0.3 rad/s² of hardware limits while staying smooth.
@@ -58,9 +60,10 @@ I’m also training an action policy for the dual-arm Unitree G1 using the LeRob
 
 <div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
-      {% include video.liquid path="assets/Projects/Unitree_G1/Motion Planner.mp4" class="img-fluid rounded z-depth-1" controls=true autoplay=true %}
+      {% include video.liquid path="assets/Projects/Unitree_G1/Motion Planner.mp4" class="img-fluid rounded z-depth-1" controls=true autoplay=true muted=true %}
   </div>
 </div>
+
 ### 5. System Integration
 
 | Aspect | Value |
@@ -72,16 +75,16 @@ I’m also training an action policy for the dual-arm Unitree G1 using the LeRob
 
 <div class="row">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid path="assets/Projects/Unitree_G1/G1_lidar_odom.PNG" title="IK Convergence" class="img-fluid rounded z-depth-1" %}
+    {% include figure.liquid path="assets/Projects/Unitree_G1/G1_lidar_odom.PNG" title="LiDAR odometry" class="img-fluid rounded z-depth-1" %}
   </div>
   <div class="col-sm mt-3 mt-md-0">
-    {% include video.liquid path="assets/Projects/Unitree_G1/V2.mp4" title="Planner Roll-out" class="img-fluid rounded z-depth-1" %}
+    {% include video.liquid path="assets/Projects/Unitree_G1/V2.mp4" title="Planner Roll-out" class="img-fluid rounded z-depth-1" controls=true %}
   </div>
 </div>
 
 <div class="row justify-content-center">
   <div class="col-sm-5 mt-3 mt-md-0">
-      {% include video.liquid path="assets/Projects/Unitree_G1/G1_dex_ACT_policy.mp4" title="Multi-step Pick" class="img-fluid rounded z-depth-1" controls=true autoplay=true %}
+      {% include video.liquid path="assets/Projects/Unitree_G1/G1_dex_ACT_policy.mp4" title="Multi-step Pick" class="img-fluid rounded z-depth-1" controls=true autoplay=true muted=true %}
   </div>    
 </div>
 
@@ -104,5 +107,3 @@ Planned steps:
 4. **Adaptive Compliance:** impedance control overlay to absorb tiny alignment errors while stacking.
 
 Completion of this task will demonstrate dexterous, repeatable assembly using a fully Pythonic control stack on a commercial humanoid platform.
-
----
