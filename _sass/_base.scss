@@ -1304,3 +1304,8 @@ ninja-keys::part(ninja-input-wrapper) {
   background-color: var(--global-theme-color);
   color: var(--global-text-color);
 }
+
+/* Space below tables in page content */
+.post article table {
+  margin-bottom: 1rem;
+}

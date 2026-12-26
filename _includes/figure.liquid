@@ -2,7 +2,7 @@
 {% assign parts = include.path | split: '.' %}
 {% assign ext = parts.last %}
 
-{% comment %} Resized webp files exist only for images under the imagemagick input directories {% endcomment %}
+{% comment %} Resized webp files exist only for images under the imagemagick input directories. Animated gifs are not resized {% endcomment %}
 {% assign has_resized = false %}
 {% assign clean_path = include.path | remove_first: '/' %}
 {% assign first_char = include.path | slice: 0 %}
@@ -10,7 +10,7 @@
 {% for dir in site.imagemagick.input_directories %}
   {% assign dir_size = dir | size %}
   {% assign path_start = clean_path | slice: 0, dir_size %}
-  {% if path_start == dir %}{% assign has_resized = true %}{% endif %}
+  {% if path_start == dir and ext != 'gif' %}{% assign has_resized = true %}{% endif %}
 {% endfor %}
 
 <figure
@@ -27,7 +27,7 @@
     {% if site.imagemagick.enabled and has_resized %}
       <source
         class="responsive-img-srcset"
-        {% if ext == 'gif' or ext == 'jpeg' or ext == 'jpg' or ext == 'png' or ext == 'tiff' %}
+        {% if ext == 'jpeg' or ext == 'jpg' or ext == 'png' or ext == 'tiff' %}
           srcset="{% for i in site.imagemagick.widths %}{{ img_path | relative_url }}-{{ i }}.webp {{ i }}w,{% endfor %}"
           type="image/webp"
         {% else %}
