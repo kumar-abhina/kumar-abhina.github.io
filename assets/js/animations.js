@@ -413,7 +413,7 @@
         const img = new Image(900, 675);
         img.src = `${figure.dataset.images}church_${k}.jpg`;
         img.alt = "";
-        img.className = `anim-photo anim-photo-${k}`;
+        img.className = "anim-photo";
         return img;
       });
       stage.append(...this.images);

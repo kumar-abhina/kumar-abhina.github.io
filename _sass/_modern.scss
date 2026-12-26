@@ -170,7 +170,7 @@ body > .container.mt-5 {
   .post-title {
     max-width: 22ch;
     margin-bottom: 0.75rem;
-    font-size: clamp(2rem, 1.3rem + 3vw, 3.5rem);
+    font-size: clamp(2rem, calc(1.3rem + 3vw), 3.5rem);
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.06;
@@ -252,13 +252,16 @@ body > .container.mt-5 {
 // Home page
 
 .hero {
+  // The minifier drops the spaces around + and - unless they sit directly inside calc().
+  --hero-height: calc(100svh - 56px);
+  --gutter: calc(50vw - #{$max-content-width * 0.5 - 15px});
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  min-height: min(calc(100svh - 56px), 46rem);
+  min-height: min(var(--hero-height), 46rem);
   margin: 0 calc(50% - 50vw);
-  padding: 2.5rem max(1.25rem, calc(50vw - #{$max-content-width} / 2 + 15px)) 4rem;
+  padding: 2.5rem max(1.25rem, var(--gutter)) 4rem;
   overflow: hidden;
   background-color: var(--band);
   color: var(--band-text);
@@ -280,7 +283,7 @@ body > .container.mt-5 {
   h1 {
     position: relative;
     margin: 0;
-    font-size: clamp(3.25rem, 1.2rem + 8.6vw, 7rem);
+    font-size: clamp(3.25rem, calc(1.2rem + 8.6vw), 7rem);
     font-stretch: 125%;
     font-weight: 800;
     letter-spacing: -0.035em;
@@ -296,7 +299,7 @@ body > .container.mt-5 {
     position: relative;
     margin: 1.25rem 0 1.5rem;
     color: var(--band-soft);
-    font-size: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
+    font-size: clamp(1.125rem, calc(1rem + 0.7vw), 1.5rem);
   }
 
   .hero-links {
@@ -323,9 +326,9 @@ body > .container.mt-5 {
 
   p.hero-hint {
     position: absolute;
-    right: max(1.25rem, calc(50vw - #{$max-content-width} / 2 + 15px));
+    right: max(1.25rem, var(--gutter));
     bottom: 1rem;
-    left: max(1.25rem, calc(50vw - #{$max-content-width} / 2 + 15px));
+    left: max(1.25rem, var(--gutter));
     display: none;
     align-items: baseline;
     gap: 1rem;
@@ -538,22 +541,22 @@ body > .container.mt-5 {
   }
 
   // Every photo fades out on the side that lies over its neighbor.
-  .anim-photo-1,
-  .anim-photo-2 {
+  .anim-photo:nth-child(1),
+  .anim-photo:nth-child(2) {
     mask-image: linear-gradient(270deg, transparent, #000 var(--fade, 0%));
   }
 
-  .anim-photo-3 {
+  .anim-photo:nth-child(3) {
     mask-image: none;
   }
 
-  .anim-photo-2,
-  .anim-photo-4 {
+  .anim-photo:nth-child(2),
+  .anim-photo:nth-child(4) {
     z-index: 1;
   }
 
-  .anim-photo-1,
-  .anim-photo-5 {
+  .anim-photo:nth-child(1),
+  .anim-photo:nth-child(5) {
     z-index: 2;
   }
 
