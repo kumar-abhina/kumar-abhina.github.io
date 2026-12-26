@@ -2,7 +2,7 @@
 layout: page
 title: Structure From Motion
 description: A colored 3D point cloud of a statue and all camera poses, from 24 photos
-img: /assets/img/SFM/SFM_thumb.gif
+img: /assets/img/thumbs/SFM.jpg
 tags: formatting math
 importance: 1
 category: work
