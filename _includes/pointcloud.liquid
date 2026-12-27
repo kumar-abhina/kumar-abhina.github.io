@@ -1,0 +1,25 @@
+{% comment %}
+  The 3D point cloud viewer from assets/js/pointcloud.js. Set "pointcloud: true" in the front matter to load the script.
+  path: folder with original.bin, more.bin, dense.bin, dense-detail.bin and poster.jpg
+  label: what the cloud shows, for screen readers
+{% endcomment %}
+<div class="anim" data-clouds="{{ include.path | relative_url }}/">
+  <div class="anim-stage anim-cloud" data-label="{{ include.label | escape }}">
+    <img src="{{ include.path | relative_url }}/poster.jpg" alt="{{ include.label | escape }}">
+  </div>
+  <div class="anim-bar">
+    <div class="anim-choices" role="group" aria-label="Point cloud">
+      <button type="button" data-cloud="original" data-words="Original pipeline: 1,166 points" aria-pressed="false">Original</button>
+      <button type="button" data-cloud="more" data-words="All pairs of photos matched: 2,125 points" aria-pressed="false">More matches</button>
+      <button type="button" data-cloud="dense" data-words="Depth sweep: 1.7 million points, of which a part is shown here" aria-pressed="true">
+        Dense
+      </button>
+    </div>
+    <div class="anim-choices">
+      <button type="button" class="anim-play">Pause</button>
+      <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+    </div>
+    <span class="anim-read" role="status"></span>
+  </div>
+</div>

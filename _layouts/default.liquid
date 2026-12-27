@@ -81,5 +81,8 @@
         <script defer src="{{ '/assets/js/hero.js' | relative_url | bust_file_cache }}"></script>
       {% endif %}
     {% endif %}
+    {% if page.pointcloud %}
+      <script defer src="{{ '/assets/js/pointcloud.js' | relative_url | bust_file_cache }}"></script>
+    {% endif %}
   </body>
 </html>

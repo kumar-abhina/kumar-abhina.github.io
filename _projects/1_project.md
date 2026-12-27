@@ -1,21 +1,30 @@
 ---
 layout: page
 title: Structure From Motion
-description: A colored 3D point cloud of a statue and all camera poses, from 24 photos
-img: /assets/img/thumbs/SFM.jpg
+description: A statue in 3D from 24 photos, first as 1,166 points and then as a dense cloud of 1.7 million
+img: /assets/img/thumbs/sfm_dense.jpg
 tags: formatting math
 importance: 1
 category: work
-clip: SFM
+clip: sfm_dense
 featured: 4
 animations: true
+pointcloud: true
 ---
 
 <a href="https://github.com/kumar-abhina/Structure-From-Motion_using_Bundle_Adjustment">GitHub</a>
 
 ## Overview
 
-This project rebuilds a statue in 3D from 24 ordinary photos. It finds the position of the camera for every photo and a colored point cloud of the statue, then refines both together with bundle adjustment in [GTSAM](https://gtsam.org/).
+This project rebuilds a statue in 3D from 24 ordinary photos. It finds the position of the camera for every photo and a colored point cloud of the statue, then refines both together with bundle adjustment in [GTSAM](https://gtsam.org/). A second version matches more photos with each other and adds a depth sweep, which turns about a thousand points into 1.7 million.
+
+{% include pointcloud.liquid path="/assets/Projects/sfm_dense" label="A 3D point cloud of a carved wooden Buddha head in front of a wall." %}
+
+<div class="caption">
+  Drag to turn the statue, and use the buttons to compare the three versions. Phones load a lighter cloud.
+</div>
+
+The next sections explain the original pipeline. The [dense version](#dense-reconstruction) and a [comparison with COLMAP](#compared-with-colmap) follow after its results.
 
 <div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
@@ -155,9 +164,83 @@ Most points fit to less than a pixel. A few wrong matches fit very badly, by up 
   Camera poses before (left) and after (right) bundle adjustment.
 </div>
 
+## Dense reconstruction
+
+The original pipeline only rebuilds places where SIFT finds a keypoint. A dense reconstruction looks for the depth of every pixel instead. This needs accurate cameras, so the second version improves them first.
+
+### Better cameras
+
+A small error in a camera moves its rays away from the right point. With the original cameras, only 3.7% of the scored pixels passed the check described below. Four changes raised this to 66.3%:
+
+- **All pairs of photos are matched,** not only neighbors. Each point is then seen in 4.6 photos on average instead of 2.5, which ties the cameras together.
+- **A better first pair.** Photos 1 and 2 were taken from almost the same place. The angle between their rays is only 0.07°, so they say almost nothing about depth. The new version starts with photos 17 and 21, which are 11.9° apart.
+- **The focal length is estimated** together with the cameras. It moves from the guess of 1,500 px to 1,691 px.
+- **Bad matches are removed.** Observations with an error above 2.5 px are dropped.
+
+### The depth sweep
+
+The sweep takes one photo as the reference and tests many depths for each of its pixels. If a pixel $$\mathbf{u}$$, in homogeneous coordinates, has depth $$d$$ in the reference camera $$r$$, its 3D point is:
+
+$$
+\mathbf{X}(d) = \mathbf{R}_r^\top \left( d \, \mathbf{K}^{-1} \mathbf{u} - \mathbf{t}_r \right)
+$$
+
+This point is projected into another photo $$i$$ with the same $$\pi$$ as before:
+
+$$
+\mathbf{u}_i(d) = \pi\left( \mathbf{K} \left( \mathbf{R}_i \mathbf{X}(d) + \mathbf{t}_i \right) \right)
+$$
+
+At the right depth, the area around $$\mathbf{u}$$ and the area around $$\mathbf{u}_i(d)$$ show the same piece of the statue. At a wrong depth, they show different things. The depth where the photos look most alike wins.
+
+This is repeated for every photo. A point is kept only if at least three other photos agree on it, and the kept points of all photos form the dense cloud.
+
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/sfm_dense/original.jpg" title="Original pipeline with 1,166 points" alt="Original pipeline with 1,166 points" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/sfm_dense/more.jpg" title="All pairs matched with 2,125 points" alt="All pairs matched with 2,125 points" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+  <div class="col-sm mt-3 mt-md-0">
+    {% include figure.liquid path="assets/Projects/sfm_dense/dense.jpg" title="Dense sweep with 1.7 million points" alt="Dense sweep with 1.7 million points" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+</div>
+<div class="caption">
+  Left: the original pipeline, 1,166 points in this run. Middle: all pairs matched, 2,125 points. Right: the dense sweep, 1,696,611 points, of which 700,000 are drawn.
+</div>
+
+The smooth cheeks and the plain shelf still have holes, because every spot looks like the next one there. Some edges have a thin pale fringe. The back of the statue is missing, because no photo shows it.
+
+## Compared with COLMAP
+
+[COLMAP](https://colmap.github.io/) is a widely used program for structure from motion. The building blocks are the same: SIFT, RANSAC, the essential matrix, PnP, triangulation and bundle adjustment. COLMAP collects more evidence and corrects itself more often:
+
+| Step              | Original pipeline            | COLMAP                                                          |
+| ----------------- | ---------------------------- | --------------------------------------------------------------- |
+| Features          | SIFT, up to 1,000 per photo  | SIFT, up to 8,192 per photo                                     |
+| Matching          | Each photo with the next one | All pairs, and a match must hold in both directions             |
+| First pair        | Always photos 1 and 2        | Searches for a pair with many matches and a wide angle          |
+| Next photo        | In file order                | The photo that can be placed best                               |
+| Triangulation     | From two photos              | From many photos, with checks on angle and error                |
+| Focal length      | Fixed at a guess of 1,500 px | Estimated, 1,698 px here                                        |
+| Bundle adjustment | Once, at the end             | Again and again while the model grows                           |
+| Bad matches       | Kept                         | Removed after each adjustment                                   |
+| Dense cloud       | None                         | PatchMatch stereo, with a depth and surface direction per pixel |
+
+COLMAP was run on the same 24 photos to check the cameras:
+
+|                                       | Original pipeline | All pairs matched | COLMAP    |
+| ------------------------------------- | ----------------- | ----------------- | --------- |
+| Largest difference in camera rotation | 23°               | about 0.1°        | reference |
+| Focal length                          | 1,500 px          | 1,691 px          | 1,698 px  |
+| Photos per point                      | 2.5               | 4.6               | 5.0       |
+
+COLMAP is a reference here, not the truth. Only its sparse step was run, because the installed version cannot use the graphics card. The dense clouds of the two programs are therefore not compared, and every cloud on this page comes from this project's own code.
+
 ## Limitations
 
-- **The camera matrix is a guess.** The focal length is set to 1,500 px and is not calibrated, so the shape can be distorted.
+- **The camera is not calibrated.** The original pipeline uses a guessed focal length of 1,500 px. The second version estimates it from the photos.
 - **The scale is arbitrary.** The axes in the plots are not in meters.
-- **Wrong matches stay in.** The projection factors have no robust loss, so a few outliers pull on the result.
-- **Only neighboring photos are matched.** Nothing connects the last photos back to the first ones.
+- **Wrong matches stay in the original pipeline.** The projection factors have no robust loss, so a few outliers pull on the result.
+- **The original pipeline matches only neighboring photos.** Nothing connects the last photos back to the first ones.

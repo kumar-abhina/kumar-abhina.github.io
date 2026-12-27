@@ -273,7 +273,16 @@ sass:
 # -----------------------------------------------------------------------------
 
 jekyll-minifier:
-  exclude: ["robots.txt", "assets/js/search/*.js", "assets/libs/**/*", "assets/js/animations.js", "assets/js/arm3d.js", "assets/js/hero.js"]
+  exclude:
+    [
+      "robots.txt",
+      "assets/js/search/*.js",
+      "assets/libs/**/*",
+      "assets/js/animations.js",
+      "assets/js/arm3d.js",
+      "assets/js/hero.js",
+      "assets/js/pointcloud.js",
+    ]
   uglifier_args:
     harmony: true
 
