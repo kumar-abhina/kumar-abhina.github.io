@@ -534,6 +534,49 @@ body > .container.mt-5 {
     }
   }
 
+  // Drag sideways to turn the cloud. Up and down still scrolls the page on a phone.
+  .anim-cloud {
+    aspect-ratio: 4 / 3;
+    max-height: 78svh;
+
+    canvas {
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  .anim-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    button:not(.anim-play) {
+      min-width: 2.6rem;
+      padding: 0.45rem 0.9rem;
+      border: 0;
+      border-radius: 4px;
+      background-color: var(--stage);
+      color: var(--global-text-color);
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    button[aria-pressed="true"] {
+      background-color: var(--global-theme-color);
+      color: var(--global-bg-color);
+    }
+  }
+
   .anim-photo {
     position: absolute;
     top: 0;
