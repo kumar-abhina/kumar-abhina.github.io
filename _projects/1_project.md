@@ -166,7 +166,7 @@ Most points fit to less than a pixel. A few wrong matches fit very badly, by up 
 
 ## Dense reconstruction
 
-The original pipeline only rebuilds places where SIFT finds a keypoint. A dense reconstruction looks for the depth of every pixel instead. This needs accurate cameras, so the second version improves them first.
+The original pipeline only rebuilds places where SIFT finds a keypoint. A dense reconstruction looks for the depth of every pixel instead. This needs accurate cameras, so the second version improves them first. Its code is new, builds on the original pipeline, and is in the [dense folder](https://github.com/kumar-abhina/Structure-From-Motion_using_Bundle_Adjustment/tree/main/dense) of the repository.
 
 ### Better cameras
 
@@ -175,25 +175,25 @@ A small error in a camera moves its rays away from the right point. With the ori
 - **All pairs of photos are matched,** not only neighbors. Each point is then seen in 4.6 photos on average instead of 2.5, which ties the cameras together.
 - **A better first pair.** Photos 1 and 2 were taken from almost the same place. The angle between their rays is only 0.07°, so they say almost nothing about depth. The new version starts with photos 17 and 21, which are 11.9° apart.
 - **The focal length is estimated** together with the cameras. It moves from the guess of 1,500 px to 1,691 px.
-- **Bad matches are removed.** Observations with an error above 2.5 px are dropped.
+- **Bad matches lose their pull.** Bundle adjustment uses a robust Huber loss, and observations with an error above 2.5 px are removed.
 
 ### The depth sweep
 
-The sweep takes one photo as the reference and tests many depths for each of its pixels. If a pixel $$\mathbf{u}$$, in homogeneous coordinates, has depth $$d$$ in the reference camera $$r$$, its 3D point is:
+The sweep takes one photo as the reference and moves a plane through the scene, from near to far. For a plane with normal $$\mathbf{n}$$ at distance $$d$$, the points on it satisfy $$\mathbf{n}^\top \mathbf{X} = d$$ in the reference camera. A pixel $$\mathbf{u}$$ of the reference photo then lands in another photo at a place given by a homography:
 
 $$
-\mathbf{X}(d) = \mathbf{R}_r^\top \left( d \, \mathbf{K}^{-1} \mathbf{u} - \mathbf{t}_r \right)
+\mathbf{u}' \sim \mathbf{K} \left( \mathbf{R} + \frac{\mathbf{t} \, \mathbf{n}^\top}{d} \right) \mathbf{K}^{-1} \, \mathbf{u}
 $$
 
-This point is projected into another photo $$i$$ with the same $$\pi$$ as before:
+Here $$\mathbf{R}$$ and $$\mathbf{t}$$ are the motion from the reference camera to the other one. Where the plane touches the statue, the warped photo looks like the reference photo. This is measured in a small window with the normalized cross-correlation of the gray values $$g$$ and $$g'$$, which does not change with brightness or contrast:
 
 $$
-\mathbf{u}_i(d) = \pi\left( \mathbf{K} \left( \mathbf{R}_i \mathbf{X}(d) + \mathbf{t}_i \right) \right)
+\text{ZNCC} = \frac{\overline{g g'} - \bar{g} \, \bar{g}'}{\sigma_g \, \sigma_{g'}}
 $$
 
-At the right depth, the area around $$\mathbf{u}$$ and the area around $$\mathbf{u}_i(d)$$ show the same piece of the statue. At a wrong depth, they show different things. The depth where the photos look most alike wins.
+Each photo is swept with 160 depths in 5 directions and compared with up to 6 other photos. The score of a depth is the mean of its three best photos, so a photo in which the spot is hidden does no harm. The best depth wins for each pixel, and pixels with a low score are dropped.
 
-This is repeated for every photo. A point is kept only if at least three other photos agree on it, and the kept points of all photos form the dense cloud.
+In the last step, every point is projected into the other photos. It is kept only if the depths of at least three of them put it in the same place, to within 1.5 px and 1% of the depth.
 
 <div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
@@ -234,7 +234,11 @@ COLMAP was run on the same 24 photos to check the cameras:
 | ------------------------------------- | ----------------- | ----------------- | --------- |
 | Largest difference in camera rotation | 23°               | about 0.1°        | reference |
 | Focal length                          | 1,500 px          | 1,691 px          | 1,698 px  |
+| Sparse points                         | 1,166             | 2,125             | 2,517     |
 | Photos per point                      | 2.5               | 4.6               | 5.0       |
+| RMS reprojection error                | 2.97 px           | 0.92 px           |           |
+
+The original pipeline gives slightly different numbers with every setup, so its RMS error here differs from the one in the results above. The 0.92 px is measured after the matches above 2.5 px were removed.
 
 COLMAP is a reference here, not the truth. Only its sparse step was run, because the installed version cannot use the graphics card. The dense clouds of the two programs are therefore not compared, and every cloud on this page comes from this project's own code.
 
