@@ -42,7 +42,7 @@ The first part of this page describes the arm control in the GitHub repository. 
   With the G1, the G1 dancing (at about twice the real speed), and a four-legged robot in the same lab.
 </div>
 
-{% include figure.liquid path="assets/Projects/Unitree_G1/lab_team.jpg" title="The team with the G1 and two four-legged robots" alt="Five people with the Unitree G1 and two four-legged robots" class="img-fluid rounded z-depth-1" zoomable=true caption="The team with the G1 and two four-legged robots." %}
+{% include figure.liquid path="assets/Projects/Unitree_G1/graduation.jpg" title="Graduation photo with the G1" alt="Graduation photo of five people with the Unitree G1 and two four-legged robots" class="img-fluid rounded z-depth-1" zoomable=true caption="My graduation photo, with the G1 and two four-legged robots." %}
 
 ## Arm control in the repository
 
