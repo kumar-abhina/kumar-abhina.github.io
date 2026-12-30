@@ -19,6 +19,31 @@ My goal: write everything—from inverse kinematics to joint-level control—in 
 
 The first part of this page describes the arm control in the GitHub repository. The [motion planning stack](#motion-planning-stack) after it is not part of the public code.
 
+## In the lab
+
+{% include video.liquid path="assets/Projects/Unitree_G1/g1_corridor.mp4" title="The G1 walks around chairs in a corridor" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
+
+<div class="caption">
+  The G1 walks around chairs in a corridor, with a laptop connected by cable.
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-sm-4 mt-3">
+    {% include figure.liquid path="assets/Projects/Unitree_G1/g1_portrait.jpg" title="With the G1" alt="Standing next to the Unitree G1 in the lab" class="img-fluid rounded z-depth-1" zoomable=true %}
+  </div>
+  <div class="col-sm-4 mt-3">
+    {% include video.liquid path="assets/Projects/Unitree_G1/g1_dance.mp4" title="The G1 dances" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
+  </div>
+  <div class="col-sm-4 mt-3">
+    {% include video.liquid path="assets/Projects/Unitree_G1/robot_dog.mp4" title="A four-legged robot in the same lab" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
+  </div>
+</div>
+<div class="caption">
+  With the G1, the G1 dancing (at about twice the real speed), and a four-legged robot in the same lab.
+</div>
+
+{% include figure.liquid path="assets/Projects/Unitree_G1/lab_team.jpg" title="The team with the G1 and two four-legged robots" alt="Five people with the Unitree G1 and two four-legged robots" class="img-fluid rounded z-depth-1" zoomable=true caption="The team with the G1 and two four-legged robots." %}
+
 ## Arm control in the repository
 
 The code moves both arms of the G1 to a target pose while the robot's own controller keeps it balanced. It builds on Unitree's open-source [xr_teleoperate](https://github.com/unitreerobotics/xr_teleoperate) and [unitree_sdk2_python](https://github.com/unitreerobotics/unitree_sdk2_python).
