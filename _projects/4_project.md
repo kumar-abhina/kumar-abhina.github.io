@@ -28,7 +28,7 @@ A robot has to know where it is, and every sensor that tells it so is wrong in i
   </div>
 </div>
 <div class="caption">
-  The drive through Boston. Orange is the GPS path, and blue is the path from the IMU alone. The IMU gets the shape of the drive right, but not its size. Stops are played faster.
+  The drive through Boston. Orange is the GPS path, and blue is the path from the IMU alone. The IMU gets the shape of the drive right, but some roads come out too short or too long. Stops are played faster.
 </div>
 
 ## 1. GPS driver
@@ -47,6 +47,17 @@ $$
 $$
 
 It shows how steady a receiver is. It does not show how close the average is to the true position.
+
+The puck was also carried on two walks, in the open and near buildings:
+
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include video.liquid path="assets/Projects/robot_sensing/gps-walk.mp4" class="img-fluid rounded z-depth-1" controls=true autoplay=true muted=true loop=true %}
+  </div>
+</div>
+<div class="caption">
+  Two walks with the GPS puck. Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
+</div>
 
 ## 2. RTK GNSS
 
@@ -84,6 +95,15 @@ The receiver was also carried around a rectangle, with a fixed solution almost a
 ## 3. IMU driver and noise
 
 The IMU driver sets the sensor to 40 messages per second and reads its `$VNYMR` messages. Each one has the yaw, pitch and roll, the magnetic field, the acceleration and the rotation rate. The driver turns the angles into a quaternion and publishes all of it.
+
+<div class="row justify-content-center">
+  <div class="col-sm mt-3 mt-md-0">
+    {% include video.liquid path="assets/Projects/robot_sensing/imu-motion.mp4" class="img-fluid rounded z-depth-1" controls=true autoplay=true muted=true loop=true %}
+  </div>
+</div>
+<div class="caption">
+  The IMU turned by hand, at twice the real speed. The box is drawn from the orientation that the IMU reports.
+</div>
 
 The noise is measured by leaving the IMU still for about five hours. The **Allan deviation** compares the averages of neighboring blocks of time. For blocks of length $$\tau$$ with averages $$\bar{y}_k$$:
 
@@ -177,12 +197,13 @@ $$
 v(t) = \int_0^t \left( a(s) + b \right) ds = v_{\text{true}}(t) + b \, t
 $$
 
-Integrated directly, the speed reaches almost 790 m/s, while the car never went faster than about 10 m/s. These corrections bring it back:
+Integrated directly, the speed reaches almost 730 m/s, while the car never went faster than about 10 m/s. These corrections bring it back:
 
 1. Smooth the acceleration with a low-pass filter at 0.2 Hz.
-2. Remove the slow drift with a high-pass filter at 0.001 Hz and by subtracting a straight line.
-3. Find the stops. If the acceleration hardly changes for 25 seconds, the car stands still and the speed is set to zero.
-4. Between two stops, subtract the lowest value. Then subtract 1.5 m/s and set negative speeds to zero.
+2. Remove gravity. The IMU sits slightly tilted, so its forward axis also measures a part of gravity. With the pitch angle $$\theta$$ and the vertical acceleration $$a_z$$, the horizontal acceleration is $$a_x \cos\theta + a_z \sin\theta$$. While the car stands still, this leaves 0.01 m/s² instead of 0.56 m/s².
+3. Remove the slow drift with a high-pass filter at 0.001 Hz and by subtracting a straight line.
+4. Find the stops. If the acceleration hardly changes for 25 seconds, the car stands still and the speed is set to zero.
+5. Between two stops, subtract the lowest value. Then subtract 1.5 m/s and set negative speeds to zero.
 
 <div class="row justify-content-center">
   <div class="col-sm mt-3 mt-md-0">
@@ -193,7 +214,7 @@ Integrated directly, the speed reaches almost 790 m/s, while the car never went 
   The speed from the IMU and from GPS. The two plots have very different scales.
 </div>
 
-After the corrections, the starts and stops match GPS. The speed itself is still off by 1.9 m/s (root mean square), and once by about 8 m/s.
+After the corrections, most starts and stops match GPS, but one short stop near the end is missed. The speed itself is still off by 2.0 m/s (root mean square), and by almost 8 m/s right after that stop.
 
 ### Step 4: Add up the path
 
@@ -207,13 +228,13 @@ The heading is counted clockwise from north. The compass is not exact enough for
 
 ### Result
 
-The IMU measures a drive of about 3.8 km, and GPS measures 3.3 km. The distance between the two paths at the same moment is:
+Both the IMU and GPS measure a drive of about 3.3 km. This is partly luck, because roads that are too short and too long cancel out. The distance between the two paths at the same moment is:
 
 | Median      | Largest     | At the end  |
 | ----------- | ----------- | ----------- |
-| about 135 m | about 315 m | about 155 m |
+| about 150 m | about 255 m | about 110 m |
 
-The IMU path has the shape of the drive: every turn is there, and it even ends with the same small loop. The scale is off, because the speed is too low on the first road and too high on some later ones. Such errors stay in the path, because nothing corrects them afterwards.
+The IMU path has the shape of the drive: every turn is there, and it even ends with the same small loop. Single roads have the wrong length, because the speed is too low on the first one and too high on the last ones. Such errors stay in the path, because nothing corrects them afterwards.
 
 Two things make this result look better than it would be in a moving car. The cutoff of the filter was chosen by comparing with GPS on this same drive. The filters also run over the finished recording forwards and backwards, so they use data from the future.
 
