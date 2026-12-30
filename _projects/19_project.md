@@ -17,13 +17,13 @@ Drag to turn, scroll or pinch to zoom. Each model is about 7 MB and loads when y
 <div class="row">
   <div class="col-md mt-3">
     <button type="button" class="wreck" data-viewer="{{ '/assets/Projects/Underwater/ship_viewer.html' | relative_url }}" data-name="Shipwreck in 3D">
-      <img src="{{ '/assets/Projects/Underwater/ship_3d.jpg' | relative_url }}" alt="3D model of a shipwreck lying on the seabed">
+      {% include figure.liquid loading="eager" path="assets/Projects/Underwater/ship_3d.jpg" alt="3D model of a shipwreck lying on the seabed" %}
       <span>Open the ship in 3D</span>
     </button>
   </div>
   <div class="col-md mt-3">
     <button type="button" class="wreck" data-viewer="{{ '/assets/Projects/Underwater/aircraft_viewer.html' | relative_url }}" data-name="Aircraft wreck in 3D">
-      <img src="{{ '/assets/Projects/Underwater/aircraft_3d.jpg' | relative_url }}" alt="3D model of an aircraft wreck with corals circled">
+      {% include figure.liquid loading="eager" path="assets/Projects/Underwater/aircraft_3d.jpg" alt="3D model of an aircraft wreck with corals circled" %}
       <span>Open the aircraft in 3D</span>
     </button>
   </div>
@@ -36,6 +36,7 @@ Drag to turn, scroll or pinch to zoom. Each model is about 7 MB and loads when y
 <style>
   article table { margin-bottom: 1.5rem; } article .row, #wreck-view { margin-bottom: 1.25rem; }
   .wreck { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: #121212; cursor: pointer; }
+  .wreck figure { margin: 0; }
   .wreck img { display: block; width: 100%; }
   .wreck span { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px; color: #fff; background: rgba(0, 0, 0, 0.65); }
   .wreck:hover span, .wreck:focus-visible span { background: var(--global-theme-color); }
