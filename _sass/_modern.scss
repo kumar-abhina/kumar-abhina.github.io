@@ -226,6 +226,11 @@ body > .container.mt-5 {
     font-size: 1.25rem;
   }
 
+  > h4 {
+    margin: 1.75rem 0 0.5rem;
+    font-size: 1.0625rem;
+  }
+
   // Wide formulas and tables scroll on their own instead of widening the page.
   mjx-container[display="true"] {
     max-width: 100%;

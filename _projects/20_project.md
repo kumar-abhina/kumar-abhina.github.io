@@ -13,24 +13,36 @@ toc:
 
 These are the exercises from the reinforcement learning course I took at Northeastern University (CS 5180, fall 2022, taught by Christopher Amato). They follow the book by Sutton and Barto, from choosing between slot machines to landing a spacecraft with a neural network. The plots and animations come from new Python versions of the exercises, run in December 2026.
 
+## Best results
+
 {% include video.liquid path="assets/Projects/rl_exercises/lander.mp4" title="Lunar Lander at three moments of training" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
 
-<div class="caption">The last coding steps: the same DQN agent before, during and after training.</div>
+<div class="caption"><a href="#exercise-8-deep-q-networks">Exercise 8</a>: the same DQN agent before, during and after training. All 5 trained agents score above 200, which counts as solved.</div>
 
-| Exercise                                      | Topic                         | Worlds                             |
-| --------------------------------------------- | ----------------------------- | ---------------------------------- |
-| [0](#exercise-0-a-first-maze)                 | Agent and environment         | Four Rooms                         |
-| [1](#exercise-1-bandits)                      | Exploration                   | 10-armed bandit                    |
-| [2](#exercise-2-markov-decision-processes)    | Bellman equations             | Grid world, recycling robot        |
-| [3](#exercise-3-dynamic-programming)          | Value and policy iteration    | Grid world, car rental             |
-| [4](#exercise-4-monte-carlo-methods)          | Monte Carlo                   | Blackjack, Four Rooms, racetrack   |
-| [5](#exercise-5-temporal-difference-learning) | SARSA and Q-learning          | Windy grid                         |
-| [6](#exercise-6-planning-and-learning)        | Dyna-Q, Dyna-Q+, tree search  | Changing mazes                     |
-| [7](#exercise-7-function-approximation)       | Linear function approximation | Four Rooms                         |
-| [8](#exercise-8-deep-q-networks)              | DQN and Double DQN            | Four Rooms, CartPole, Lunar Lander |
-| [9](#exercise-9-policy-gradients)             | REINFORCE                     | Four Rooms                         |
+<div class="row">
+  <div class="col-md mt-3">
+    {% include video.liquid path="assets/Projects/rl_exercises/racetrack.mp4" title="Learned drives on both racetracks" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
 
-## Exercise 0: a first maze
+<div class="caption"><a href="#exercise-4-monte-carlo-methods">Exercise 4</a>: cars that learned to take the corner by watching a random driver.</div>
+  </div>
+  <div class="col-md mt-3">
+    {% include video.liquid path="assets/Projects/rl_exercises/shortcut.mp4" title="Three agents before and after a shortcut opens" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
+
+<div class="caption"><a href="#exercise-6-planning-and-learning">Exercise 6</a>: a shortcut opens, and only the agent on the right makes full use of it.</div>
+  </div>
+</div>
+
+| Part                                                                                  | Exercises                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [1. Foundations](#part-1-foundations)                                                 | [0 First maze](#exercise-0-a-first-maze), [1 Bandits](#exercise-1-bandits), [2 Markov decision processes](#exercise-2-markov-decision-processes), [3 Dynamic programming](#exercise-3-dynamic-programming) |
+| [2. Learning from experience](#part-2-learning-from-experience)                       | [4 Monte Carlo](#exercise-4-monte-carlo-methods), [5 SARSA and Q-learning](#exercise-5-temporal-difference-learning), [6 Planning](#exercise-6-planning-and-learning)                                      |
+| [3. Neural networks and larger problems](#part-3-neural-networks-and-larger-problems) | [7 Function approximation](#exercise-7-function-approximation), [8 Deep Q-networks](#exercise-8-deep-q-networks), [9 Policy gradients](#exercise-9-policy-gradients)                                       |
+
+## Part 1: Foundations
+
+How do you make good decisions? First by trying things out, in a maze and with slot machines. Then by calculation, when all the rules of the world are known.
+
+### Exercise 0: a first maze
 
 **Task:** build the Four Rooms maze and compare simple policies in it.
 
@@ -49,7 +61,7 @@ The agent starts at the bottom left (S) and earns 1 for reaching the top right (
 
 {% include figure.liquid path="assets/Projects/rl_exercises/visits.png" alt="Where the four policies spend their time" class="img-fluid rounded z-depth-1" zoomable=true %}
 
-## Exercise 1: bandits
+### Exercise 1: bandits
 
 **Task:** find the best of ten slot machines while playing them.
 
@@ -83,7 +95,7 @@ Starting with estimates that are far too high (5 instead of 0) makes even a gree
 
 **Why the spikes?** Both methods try every arm once in the first 10 steps. In step 11 all games pick the arm that looked best, so the reward jumps. That arm then loses its bonus (UCB) or its high estimate (optimistic start), the players move on to worse arms, and the reward drops again.
 
-## Exercise 2: Markov decision processes
+### Exercise 2: Markov decision processes
 
 **Task:** describe problems as states, actions and probabilities, and check the Bellman equation with numbers.
 
@@ -105,7 +117,7 @@ For the recycling robot, the two Bellman equations can be solved directly: $$v(\
 
 {% include video.liquid path="assets/Projects/rl_exercises/recycling_robot.mp4" title="Values of the recycling robot converging" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
 
-## Exercise 3: dynamic programming
+### Exercise 3: dynamic programming
 
 **Task:** compute the best policy when the rules of the world are known.
 
@@ -123,7 +135,7 @@ $$
 
 Value iteration needed 111 sweeps. Policy iteration switches between evaluating a policy and improving it, and got to the same values with only 3 policies.
 
-### Jack's car rental
+#### Jack's car rental
 
 Jack rents out cars at two places for \$10 each and can move up to five cars overnight for \$2 each. How many should he move?
 
@@ -139,11 +151,15 @@ The policy changes as expected: one car is moved to the second place almost ever
 
 {% include figure.liquid path="assets/Projects/rl_exercises/cars_values.png" alt="Value of both car rental problems" class="img-fluid rounded z-depth-1" zoomable=true %}
 
-## Exercise 4: Monte Carlo methods
+## Part 2: Learning from experience
+
+Usually nobody tells the agent the rules. These three exercises learn from what happens: after a whole episode, after every single step, and by replaying remembered steps.
+
+### Exercise 4: Monte Carlo methods
 
 **Task:** learn from complete episodes, without knowing the rules of the world.
 
-### Blackjack
+#### Blackjack
 
 First the value of a player who only stops at 20 or 21. After 10,000 games the rare hands with a usable ace are still noisy; after 500,000 the surface is smooth.
 
@@ -155,13 +171,13 @@ Then the best way to play, learned from 3 million games that start with random h
 
 It is nearly the known strategy: always stop at 17 without an ace, and stop much earlier when the dealer shows a weak card (4 to 6).
 
-### Four Rooms again
+#### Four Rooms again
 
 {% include figure.liquid path="assets/Projects/rl_exercises/four_rooms.png" alt="Monte Carlo control in Four Rooms" class="img-fluid rounded z-depth-1" zoomable=true caption="10 runs with 10,000 episodes. The dashed line is a perfect walk without slips." %}
 
 This shows why exploration matters. Without it (ε = 0) the agent keeps repeating the first way it found, and its return stays at 0.20. With ε = 0.1 it reaches 0.72.
 
-### Racetrack
+#### Racetrack
 
 The car can change its speed by one in each direction per step, sometimes the change fails, and leaving the track means starting again.
 
@@ -174,7 +190,7 @@ The car can change its speed by one in each direction per step, sometimes the ch
 - **On-policy** learning drives with the policy it improves. It learns faster: 39 steps on track 1 and 26 on track 2.
 - **Off-policy** learning watches a driver who acts completely at random and works out the best policy from that, using importance sampling. It only learns from the last part of each race, so after 2,000 races it still gets stuck in some positions. With more races it finds the clean drives in the animation, with 9 to 13 steps.
 
-## Exercise 5: temporal-difference learning
+### Exercise 5: temporal-difference learning
 
 **Task:** learn after every step instead of waiting for the end of the episode.
 
@@ -202,7 +218,7 @@ In the windy grid, some columns push the agent up by one or two cells.
 - Q-learning and Expected SARSA found the shortest path in all 10 runs.
 - SARSA learns more slowly here. Its values keep moving with every random step, so with four moves the path at the very end did not reach the goal in 7 of 10 runs.
 
-### Bias and variance
+#### Bias and variance
 
 What does the start state learn from? Monte Carlo uses the real return, TD(0) its own estimate of the next state.
 
@@ -210,7 +226,7 @@ What does the start state learn from? Monte Carlo uses the real return, TD(0) it
 
 TD(0) hardly varies but starts far from the truth, because its estimates start at zero. The bias shrinks from 15 to 4 as training goes from 1 to 50 episodes. Monte Carlo is right on average from the start, but its targets are spread out.
 
-## Exercise 6: planning and learning
+### Exercise 6: planning and learning
 
 **Task:** remember what the world did, and practice on that memory between real steps.
 
@@ -228,7 +244,7 @@ $$
 
 **Does the small footnote in the book matter?** Yes. It says that planning should also consider actions that were never tried. Without it, the bonus alone made the agent worse than plain Dyna-Q: it keeps going back to places it already knows. With it, Dyna-Q+ was the best agent in both mazes.
 
-### Random wind
+#### Random wind
 
 If the wind is random, remembering only the last result of an action is wrong. My version of the model stores every result it has seen and draws one of them when planning.
 
@@ -236,7 +252,7 @@ If the wind is random, remembering only the last result of an action is wrong. M
 
 With 50 planning steps, an episode takes 30 steps at the end of training, against 123 without planning.
 
-### Monte Carlo tree search
+#### Monte Carlo tree search
 
 Instead of learning a full table, tree search only looks ahead from the current state. This is the random walk A to E, where only the right end pays 1.
 
@@ -244,7 +260,11 @@ Instead of learning a full table, tree search only looks ahead from the current 
 
 After 8 rounds, going right has earned 4 out of 6 and going left 0 out of 2, so the search goes right.
 
-## Exercise 7: function approximation
+## Part 3: Neural networks and larger problems
+
+A table with one value per state stops working when there are too many states. Here a few weights or a neural network take its place, first for the values and then for the policy itself.
+
+### Exercise 7: function approximation
 
 **Task:** replace the table by a few weights, so that similar states share what they learn.
 
@@ -261,7 +281,7 @@ $$
 - **Tiles of 2 × 2** learn about twice as fast as single cells, but end slightly lower (0.66 against 0.70).
 - **Whole rooms** start fastest and then stop improving. One room needs different moves in different places.
 
-### Linear features
+#### Linear features
 
 {% include figure.liquid path="assets/Projects/rl_exercises/linear_features.png" alt="Learning curves for linear features" class="img-fluid rounded z-depth-1" zoomable=true %}
 
@@ -271,11 +291,11 @@ Coordinates alone are not enough. A value that is linear in x and y has no way t
 
 {% include figure.liquid path="assets/Projects/rl_exercises/sarsa_or_q.png" alt="SARSA and Q-learning with grouped cells" class="img-fluid rounded z-depth-1" zoomable=true caption="SARSA and Q-learning are almost the same here." %}
 
-## Exercise 8: deep Q-networks
+### Exercise 8: deep Q-networks
 
 **Task:** use a neural network for the values.
 
-### Warm-up: fitting a curve
+#### Warm-up: fitting a curve
 
 {% include video.liquid path="assets/Projects/rl_exercises/parabola_learning.mp4" title="Two networks learning a parabola" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
 
@@ -283,7 +303,7 @@ Coordinates alone are not enough. A value that is linear in x and y has no way t
 
 Two layers with 8 neurons are enough inside the range they were trained on: the typical error is 0.34 on values up to 101, and 0.13 with 64 neurons. Outside that range every network continues in a straight line and is off by about 20. A network only knows what it has seen.
 
-### DQN
+#### DQN
 
 DQN trains the network on random old steps from a memory, and uses a second, slowly updated copy with weights $$\theta^-$$ for the targets. Both keep the training stable. Double DQN chooses the next action with one network and rates it with the other, against values that are too high:
 
@@ -309,7 +329,7 @@ $$
 
 <div class="caption">CartPole: keep the pole upright for up to 500 steps.</div>
 
-## Exercise 9: policy gradients
+### Exercise 9: policy gradients
 
 **Task:** learn the policy directly, without choosing actions from values.
 
