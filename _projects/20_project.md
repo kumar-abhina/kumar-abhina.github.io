@@ -103,15 +103,15 @@ Click a title to open it. The results were checked with code.
 
 {% details **Question 1. Which steps were surely random?** %}
 
-Four arms, all estimates start at 0, and ties are broken at random. An ε-greedy player may explore on any step, so a step is *surely* random only if the chosen arm did not have the highest estimate.
+Four arms, all estimates start at 0, and ties are broken at random. An ε-greedy player may explore on any step, so a step is _surely_ random only if the chosen arm did not have the highest estimate.
 
-| Step | Estimates before the step | Chosen | Verdict |
-| --- | --- | --- | --- |
-| 1 | 0, 0, 0, 0 | 1 | tie, could be either |
-| 2 | −1, 0, 0, 0 | 2 | tie, could be either |
-| 3 | −1, 1, 0, 0 | 2 | best arm, could be either |
-| 4 | −1, −0.5, 0, 0 | 2 | **surely random**: arms 3 and 4 were better |
-| 5 | −1, 0.33, 0, 0 | 3 | **surely random**: arm 2 was better |
+| Step | Estimates before the step | Chosen | Verdict                                     |
+| ---- | ------------------------- | ------ | ------------------------------------------- |
+| 1    | 0, 0, 0, 0                | 1      | tie, could be either                        |
+| 2    | −1, 0, 0, 0               | 2      | tie, could be either                        |
+| 3    | −1, 1, 0, 0               | 2      | best arm, could be either                   |
+| 4    | −1, −0.5, 0, 0            | 2      | **surely random**: arms 3 and 4 were better |
+| 5    | −1, 0.33, 0, 0            | 3      | **surely random**: arm 2 was better         |
 
 Steps 1 to 3 are not surely greedy either, because a random choice can also hit the best arm.
 
@@ -127,7 +127,7 @@ $$
 Q_{n+1} = \frac{1}{n} \sum_{i=1}^{n} R_i = \frac{1}{n} \left( R_n + (n-1) \, Q_n \right) = Q_n + \frac{1}{n} \left( R_n - Q_n \right)
 $$
 
-So one stored number and a counter are enough. The pattern *new = old + step size × (target − old)* returns in every later exercise.
+So one stored number and a counter are enough. The pattern _new = old + step size × (target − old)_ returns in every later exercise.
 
 {% enddetails %}
 
@@ -222,11 +222,11 @@ $$
 \lim_{t \to \infty} \mathbb{E}[R_t] = (1 - \varepsilon) \, \max_a q_*(a) + \varepsilon \, \frac{1}{k} \sum_a q_*(a)
 $$
 
-| ε | Derived limit | Measured, last 2,000 of 20,000 steps |
-| --- | --- | --- |
-| 0.1 | 1.385 | 1.382 |
-| 0.01 | 1.522 | 1.516 |
-| 0 | none | 1.045 |
+| ε    | Derived limit | Measured, last 2,000 of 20,000 steps |
+| ---- | ------------- | ------------------------------------ |
+| 0.1  | 1.385         | 1.382                                |
+| 0.01 | 1.522         | 1.516                                |
+| 0    | none          | 1.045                                |
 
 A larger ε finds the best arm sooner but keeps paying for random moves. Without exploration there is no such limit: the player often gets stuck on an arm that merely looked good early.
 
@@ -328,15 +328,15 @@ Click a title to open it. The results were checked with code.
 
 **(b)** A move works with probability 0.8 and slips to each side with probability 0.1. Running into a wall means staying.
 
-| State and action | Next state | Reward | Probability | Why |
-| --- | --- | --- | --- | --- |
-| (0, 0), down | (0, 0) | 0 | 0.9 | down is a wall (0.8), slipping left too (0.1) |
-| (0, 0), down | (1, 0) | 0 | 0.1 | slips right |
-| (1, 5), up | (1, 6) | 0 | 0.8 | through the doorway |
-| (1, 5), up | (1, 5) | 0 | 0.2 | walls on both sides |
-| (9, 10), right | (10, 10) | 1 | 0.8 | reaches the goal |
-| (9, 10), right | (9, 10) | 0 | 0.1 | slips up into the wall |
-| (9, 10), right | (9, 9) | 0 | 0.1 | slips down |
+| State and action | Next state | Reward | Probability | Why                                           |
+| ---------------- | ---------- | ------ | ----------- | --------------------------------------------- |
+| (0, 0), down     | (0, 0)     | 0      | 0.9         | down is a wall (0.8), slipping left too (0.1) |
+| (0, 0), down     | (1, 0)     | 0      | 0.1         | slips right                                   |
+| (1, 5), up       | (1, 6)     | 0      | 0.8         | through the doorway                           |
+| (1, 5), up       | (1, 5)     | 0      | 0.2         | walls on both sides                           |
+| (9, 10), right   | (10, 10)   | 1      | 0.8         | reaches the goal                              |
+| (9, 10), right   | (9, 10)    | 0      | 0.1         | slips up into the wall                        |
+| (9, 10), right   | (9, 9)     | 0      | 0.1         | slips down                                    |
 
 {% enddetails %}
 
@@ -356,7 +356,7 @@ $$
 
 Both push the agent to fall as late as possible. The continuing return is always a little lower. For a fall every 25 steps and $$\gamma = 0.9$$, it is −0.086 right after a fall, against −0.080 in one episode.
 
-**(b) The maze that does not improve.** With +1 for escaping, 0 otherwise and no discount, every escape has the return 1, after 10 steps or after 10,000. The agent was told to escape *at some point*, not to hurry. Either a discount ($$G = \gamma^{T-1}$$) or −1 for every step makes shorter paths better:
+**(b) The maze that does not improve.** With +1 for escaping, 0 otherwise and no discount, every escape has the return 1, after 10 steps or after 10,000. The agent was told to escape _at some point_, not to hurry. Either a discount ($$G = \gamma^{T-1}$$) or −1 for every step makes shorter paths better:
 
 {% include figure.liquid path="assets/Projects/rl_exercises/returns.png" alt="Returns of the falling pole and of three reward designs for a maze" class="img-fluid rounded z-depth-1" zoomable=true %}
 
@@ -378,7 +378,7 @@ $$
 \sum_{k=0}^{T-t-1} \gamma^k c = c \, \frac{1 - \gamma^{T-t}}{1 - \gamma}
 $$
 
-This depends on how long the episode lasts. For $$c > 0$$ long episodes become attractive. In this corridor every step costs 1, and the best policy walks to the exit. Add 2 to every reward and each step *earns* 1. Now the best policy never leaves:
+This depends on how long the episode lasts. For $$c > 0$$ long episodes become attractive. In this corridor every step costs 1, and the best policy walks to the exit. Add 2 to every reward and each step _earns_ 1. Now the best policy never leaves:
 
 {% include figure.liquid path="assets/Projects/rl_exercises/constant_with_an_exit.png" alt="A corridor with an exit, with a cost and with a bonus for every step" class="img-fluid rounded z-depth-1" zoomable=true %}
 
@@ -474,7 +474,6 @@ q_\pi(s, a) &= \mathbb{E}_\pi \left[ R_{t+1} + \gamma \, G_{t+1} \mid S_t = s, A
 $$
 
 On the 5 × 5 grid all three equations hold up to rounding errors. This is $$q_\pi$$ of the random policy. The average of the four triangles in a cell is the value of that cell. For the center: $$(2.0 + 0.7 + 0.3 - 0.3) / 4 \approx 0.7$$, as in question 4.
-
 
 {% include figure.liquid path="assets/Projects/rl_exercises/action_values.png" alt="Action values of the random policy on the grid" class="img-fluid rounded z-depth-1" zoomable=true %}
 
@@ -636,16 +635,16 @@ Each step costs 1 in $$x$$ and 2 in $$y$$. Action $$b$$ moves to the other state
 
 **(b) Step by step**, starting with $$c$$ in both states and without discount.
 
-*Evaluate (c, c):* $$v(x) = -1 + 0.9 \, v(x)$$, so $$v(x) = -10$$. In the same way $$v(y) = -2 + 0.9 \, v(y)$$, so $$v(y) = -20$$.
+_Evaluate (c, c):_ $$v(x) = -1 + 0.9 \, v(x)$$, so $$v(x) = -10$$. In the same way $$v(y) = -2 + 0.9 \, v(y)$$, so $$v(y) = -20$$.
 
-*Improve:*
+_Improve:_
 
 - $$x$$: $$b$$ gives $$-1 + 0.8 \cdot (-20) + 0.2 \cdot (-10) = -19$$ and $$c$$ gives −10. Keep $$c$$.
 - $$y$$: $$b$$ gives $$-2 + 0.8 \cdot (-10) + 0.2 \cdot (-20) = -14$$ and $$c$$ gives −20. Change to $$b$$.
 
-*Evaluate (c, b):* $$v(x) = -10$$ and $$v(y) = -2 + 0.8 \cdot (-10) + 0.2 \, v(y)$$, so $$v(y) = -12.5$$.
+_Evaluate (c, b):_ $$v(x) = -10$$ and $$v(y) = -2 + 0.8 \cdot (-10) + 0.2 \, v(y)$$, so $$v(y) = -12.5$$.
 
-*Improve:*
+_Improve:_
 
 - $$x$$: $$b$$ gives $$-1 + 0.8 \cdot (-12.5) + 0.2 \cdot (-10) = -13$$, $$c$$ gives −10. Keep $$c$$.
 - $$y$$: $$b$$ gives −12.5, $$c$$ gives $$-2 + 0.9 \cdot (-12.5) = -13.25$$. Keep $$b$$.
@@ -660,9 +659,9 @@ $$
 
 Their sum says $$0 = -3$$. Policy evaluation runs forever, and the values fall without limit.
 
-*Does discounting help?* Yes. With $$\gamma < 1$$ all values are finite, and policy iteration finds the best policy from this start too.
+_Does discounting help?_ Yes. With $$\gamma < 1$$ all values are finite, and policy iteration finds the best policy from this start too.
 
-*Does the best policy depend on γ?* Not here. For the policy (c, b):
+_Does the best policy depend on γ?_ Not here. For the policy (c, b):
 
 $$
 v(x) = \frac{-1}{1 - 0.9 \gamma}, \qquad v(y) = \frac{-(2 - \gamma)}{(1 - 0.9 \gamma)(1 - 0.2 \gamma)}
@@ -738,7 +737,7 @@ The car can change its speed by one in each direction per step, sometimes the ch
 
 #### Ordinary or weighted importance sampling?
 
-How good is a policy, if you only have games that somebody else played? Importance sampling weights each return with the ratio $$\rho$$: how likely the game is under the policy you care about, divided by how likely it was under the policy that played it. The *ordinary* method divides the sum by the number of games, the *weighted* one by the sum of the ratios.
+How good is a policy, if you only have games that somebody else played? Importance sampling weights each return with the ratio $$\rho$$: how likely the game is under the policy you care about, divided by how likely it was under the policy that played it. The _ordinary_ method divides the sum by the number of games, the _weighted_ one by the sum of the ratios.
 
 {% include figure.liquid path="assets/Projects/rl_exercises/importance_sampling.png" alt="Ordinary and weighted importance sampling in two examples" class="img-fluid rounded z-depth-1" zoomable=true %}
 
@@ -783,7 +782,7 @@ $$
 
 The weighted method is biased at first (after one game it simply returns that game's result), but its weights can never exceed 1.
 
-**Infinite variance.** One state with two actions. *End* stops with reward 0. *Back* returns to the state with probability 0.9 and wins 1 with probability 0.1. The target policy always goes back, so its value is 1. The games were played at random. A win after $$k$$ steps has the probability $$0.5^k \cdot 0.9^{k-1} \cdot 0.1$$ and the ratio $$2^k$$:
+**Infinite variance.** One state with two actions. _End_ stops with reward 0. _Back_ returns to the state with probability 0.9 and wins 1 with probability 0.1. The target policy always goes back, so its value is 1. The games were played at random. A win after $$k$$ steps has the probability $$0.5^k \cdot 0.9^{k-1} \cdot 0.1$$ and the ratio $$2^k$$:
 
 $$
 \mathbb{E}[\rho G] = \sum_{k=1}^{\infty} 0.1 \cdot 0.9^{k-1} = 1, \qquad
@@ -805,7 +804,7 @@ assert (chance * ratio ** 2).sum() > 1e90  # and still growing
 
 {% details **Book proof. ε-greedy improvement never makes an ε-soft policy worse** %}
 
-Monte Carlo control without exploring starts needs a policy that keeps exploring. An *ε-soft* policy gives each of the $$m$$ actions at least the probability $$\varepsilon / m$$. Let $$\pi$$ be one, and let $$\pi'$$ be ε-greedy with respect to $$q_\pi$$. The first action of $$\pi'$$ is worth
+Monte Carlo control without exploring starts needs a policy that keeps exploring. An _ε-soft_ policy gives each of the $$m$$ actions at least the probability $$\varepsilon / m$$. Let $$\pi$$ be one, and let $$\pi'$$ be ε-greedy with respect to $$q_\pi$$. The first action of $$\pi'$$ is worth
 
 $$
 \sum_a \pi'(a \mid s) \, q_\pi(s, a) = \frac{\varepsilon}{m} \sum_a q_\pi(s, a) + (1 - \varepsilon) \max_a q_\pi(s, a)
@@ -817,7 +816,7 @@ $$
 \ge \frac{\varepsilon}{m} \sum_a q_\pi(s, a) + (1 - \varepsilon) \sum_a \frac{\pi(a \mid s) - \varepsilon / m}{1 - \varepsilon} \, q_\pi(s, a) = \sum_a \pi(a \mid s) \, q_\pi(s, a) = v_\pi(s)
 $$
 
-As in the proof of exercise 3, repeating this in every later state gives $$v_{\pi'}(s) \ge v_\pi(s)$$. The result is the best policy *among the ε-soft ones*, not the best of all. With ε = 0 the proof still holds, but then the agent no longer tries all actions, so it never learns the values it needs. That is why ε = 0 fails in Four Rooms.
+As in the proof of exercise 3, repeating this in every later state gives $$v_{\pi'}(s) \ge v_\pi(s)$$. The result is the best policy _among the ε-soft ones_, not the best of all. With ε = 0 the proof still holds, but then the agent no longer tries all actions, so it never learns the values it needs. That is why ε = 0 fails in Four Rooms.
 
 {% enddetails %}
 
@@ -883,7 +882,7 @@ Click a title to open it. The results were checked with code.
 
 When the state does not tell the whole story. TD copies the value of the next state, and this is only right if the future depends on nothing but that state.
 
-*Example:* a corridor is entered through a red or a blue door. Red leads to +1 at the end and blue to −1, but inside the corridor the agent cannot see which door it took. All corridor states get the value 0. TD passes this 0 back to both doors and never learns the difference. Monte Carlo uses the real returns and gives the red door +1 and the blue door −1.
+_Example:_ a corridor is entered through a red or a blue door. Red leads to +1 at the end and blue to −1, but inside the corridor the agent cannot see which door it took. All corridor states get the value 0. TD passes this 0 back to both doors and never learns the difference. Monte Carlo uses the real returns and gives the red door +1 and the blue door −1.
 
 Monte Carlo also does not suffer from bad starting values, because its target contains no estimates.
 
@@ -891,9 +890,9 @@ Monte Carlo also does not suffer from bad starting values, because its target co
 
 {% details **Question 2. Q-learning and SARSA** %}
 
-**(a) Why is Q-learning off-policy?** Its target uses $$\max_a Q(S', a)$$, the value of the *greedy* policy, while the agent really follows another one, such as ε-greedy. It learns about one policy while acting with another.
+**(a) Why is Q-learning off-policy?** Its target uses $$\max_a Q(S', a)$$, the value of the _greedy_ policy, while the agent really follows another one, such as ε-greedy. It learns about one policy while acting with another.
 
-**(b) Are they the same if all actions are greedy?** The targets are the same, because the greedy next action has the value $$\max_a Q(S', a)$$. But the algorithms can still differ. SARSA chooses the next action *before* the update and sticks to it. Q-learning chooses it *after* the update. If the update changed the values of the state the agent is now in (for example after bumping into a wall, where $$S' = S$$), the best action may have changed.
+**(b) Are they the same if all actions are greedy?** The targets are the same, because the greedy next action has the value $$\max_a Q(S', a)$$. But the algorithms can still differ. SARSA chooses the next action _before_ the update and sticks to it. Q-learning chooses it _after_ the update. If the update changed the values of the state the agent is now in (for example after bumping into a wall, where $$S' = S$$), the best action may have changed.
 
 {% enddetails %}
 
@@ -913,7 +912,7 @@ Five states in a row, +1 for leaving on the right, 0 on the left. The true value
 
 Present the same walks again and again, and change the values only after each full pass. The values stop changing when all updates of a state cancel.
 
-**Monte Carlo:** $$\sum_t (G_t - V(s)) = 0$$ over all visits of $$s$$. So $$V(s)$$ is the average observed return, which has the smallest squared error *on these walks*.
+**Monte Carlo:** $$\sum_t (G_t - V(s)) = 0$$ over all visits of $$s$$. So $$V(s)$$ is the average observed return, which has the smallest squared error _on these walks_.
 
 **TD(0):** $$\sum_t (R_{t+1} + \gamma V(S_{t+1}) - V(s)) = 0$$ over the $$N(s)$$ visits. Divide by $$N(s)$$ and sort by the next state:
 
@@ -921,9 +920,9 @@ $$
 V(s) = \hat r(s) + \gamma \sum_{s'} \hat p(s' \mid s) \, V(s')
 $$
 
-Here $$\hat r(s)$$ is the observed average reward and $$\hat p(s' \mid s)$$ the observed share of moves to $$s'$$. This is the Bellman equation of the world that the data suggests. TD therefore finds the exact values of the most likely model, which usually predicts *new* walks better. After 100 walks its error is 0.038, against 0.059 for Monte Carlo (right graph above).
+Here $$\hat r(s)$$ is the observed average reward and $$\hat p(s' \mid s)$$ the observed share of moves to $$s'$$. This is the Bellman equation of the world that the data suggests. TD therefore finds the exact values of the most likely model, which usually predicts _new_ walks better. After 100 walks its error is 0.038, against 0.059 for Monte Carlo (right graph above).
 
-*The book's example:* state A was seen once, followed by B with reward 0, and that episode returned 0. B was followed by 1 in 6 of 8 cases. Monte Carlo says $$V(A) = 0$$. TD says $$V(A) = V(B) = 3/4$$.
+_The book's example:_ state A was seen once, followed by B with reward 0, and that episode returned 0. B was followed by 1 in 6 of 8 cases. Monte Carlo says $$V(A) = 0$$. TD says $$V(A) = V(B) = 3/4$$.
 
 ```python
 episodes = [[("A", 0), ("B", 0)]] + [[("B", 1)]] * 6 + [[("B", 0)]]
@@ -942,7 +941,7 @@ assert abs(v["A"] - 0.75) < 1e-6 and abs(v["B"] - 0.75) < 1e-6
 
 {% details **Question 5c. Bias and variance while the policy changes** %}
 
-*A hypothesis, not an experiment.* In control, the policy improves from episode to episode, so old returns come from worse policies. The true value moves, and both methods run behind it. Monte Carlo keeps its high variance, and its average now contains old policies too. TD gets an extra bias, because its estimates describe the earlier policy, but it adapts faster through the next state. Both histograms would move over time, and the bias of TD would not disappear until the policy stops changing.
+_A hypothesis, not an experiment._ In control, the policy improves from episode to episode, so old returns come from worse policies. The true value moves, and both methods run behind it. Monte Carlo keeps its high variance, and its average now contains old policies too. TD gets an extra bias, because its estimates describe the earlier policy, but it adapts faster through the next state. Both histograms would move over time, and the bias of TD would not disappear until the policy stops changing.
 
 {% enddetails %}
 
@@ -1006,8 +1005,8 @@ Click a title to open it. The results were checked with code.
 
 **(b) n-step returns inside the planning step?** Possible: start in a remembered pair and let the model produce $$n$$ steps in a row.
 
-- *For it:* the values spread faster, and the target depends less on wrong estimates.
-- *Against it:* each update costs $$n$$ model steps. Errors of the model add up along the way. The simulated actions must come from the current policy (otherwise importance sampling is needed), and the model must know these actions. In a random world the variance grows with $$n$$.
+- _For it:_ the values spread faster, and the target depends less on wrong estimates.
+- _Against it:_ each update costs $$n$$ model steps. Errors of the model add up along the way. The simulated actions must come from the current policy (otherwise importance sampling is needed), and the model must know these actions. In a random world the variance grows with $$n$$.
 
 {% enddetails %}
 
@@ -1035,15 +1034,15 @@ repeat forever:
 
 {% details **Question 3. Bonus in the reward or in the choice of action?** %}
 
-**In the reward (Dyna-Q+).** The bonus becomes part of $$Q$$, and planning passes it on to earlier states. The agent makes *plans* to reach places it has not seen for a long time, even far away.
+**In the reward (Dyna-Q+).** The bonus becomes part of $$Q$$, and planning passes it on to earlier states. The agent makes _plans_ to reach places it has not seen for a long time, even far away.
 
-- *For it:* deep, directed exploration.
-- *Against it:* $$Q$$ no longer estimates the real reward, and the agent keeps making detours even when nothing changes.
+- _For it:_ deep, directed exploration.
+- _Against it:_ $$Q$$ no longer estimates the real reward, and the agent keeps making detours even when nothing changes.
 
 **In the choice of action, as in UCB:** take $$\arg\max_a \left[ Q(S, a) + \kappa \sqrt{\tau(S, a)} \right]$$.
 
-- *For it:* $$Q$$ stays a clean estimate, and the bonus reacts immediately, without planning.
-- *Against it:* it only acts where the agent already is. A neglected action ten steps away attracts nobody, so a shortcut far from the usual path may stay unseen for very long.
+- _For it:_ $$Q$$ stays a clean estimate, and the bonus reacts immediately, without planning.
+- _Against it:_ it only acts where the agent already is. A neglected action ten steps away attracts nobody, so a shortcut far from the usual path may stay unseen for very long.
 
 With one state, as in a bandit, this difference does not exist, which is why UCB works well there. These are predictions, as the question asks. The experiment from the book is not done yet.
 
@@ -1051,7 +1050,7 @@ With one state, as in a bandit, this difference does not exist, which is why UCB
 
 {% details **Question 4a. Dyna-Q for a random world** %}
 
-Store *all* outcomes of each state and action, and let planning draw one of them at random. An outcome that happened in 30% of the cases is then drawn in 30% of the planning steps, so the planned updates have the right average. Storing only the last outcome would treat one lucky gust of wind as a law of nature.
+Store _all_ outcomes of each state and action, and let planning draw one of them at random. An outcome that happened in 30% of the cases is then drawn in 30% of the planning steps, so the planned updates have the right average. Storing only the last outcome would treat one lucky gust of wind as a law of nature.
 
 {% enddetails %}
 
@@ -1069,7 +1068,7 @@ $$
 G_{t:t+n} = R_{t+1} + \gamma R_{t+2} + \dots + \gamma^{n-1} R_{t+n} + \gamma^n V(S_{t+n})
 $$
 
-TD(λ) mixes all of them with a weight that shrinks by λ for each further step. It does so without waiting, with a *trace* for each state: a memory of how recently the state was visited. Every error is shared among all states in proportion to their traces.
+TD(λ) mixes all of them with a weight that shrinks by λ for each further step. It does so without waiting, with a _trace_ for each state: a memory of how recently the state was visited. Every error is shared among all states in proportion to their traces.
 
 {% include video.liquid path="assets/Projects/rl_exercises/traces.mp4" title="One walk with TD(0) and TD(0.9)" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
 
@@ -1091,11 +1090,11 @@ Click a title to open it. The results were checked with code.
 
 All traces fade by $$\gamma \lambda$$ in each step. They differ in what a new visit does:
 
-| Trace | On a visit | Effect |
-| --- | --- | --- |
-| Accumulating | $$E \leftarrow E + 1$$ | can grow above 1, unstable for large α |
-| Dutch | $$E \leftarrow (1 - \alpha) E + 1$$ | in between |
-| Replacing | $$E \leftarrow 1$$ | never above 1 |
+| Trace        | On a visit                          | Effect                                 |
+| ------------ | ----------------------------------- | -------------------------------------- |
+| Accumulating | $$E \leftarrow E + 1$$              | can grow above 1, unstable for large α |
+| Dutch        | $$E \leftarrow (1 - \alpha) E + 1$$ | in between                             |
+| Replacing    | $$E \leftarrow 1$$                  | never above 1                          |
 
 {% include figure.liquid path="assets/Projects/rl_exercises/trace_kinds.png" alt="The three kinds of traces" class="img-fluid rounded z-depth-1" zoomable=true %}
 
@@ -1103,7 +1102,7 @@ All traces fade by $$\gamma \lambda$$ in each step. They differ in what a new vi
 
 {% details **Proof. Looking further ahead shrinks the error** %}
 
-Let $$V$$ be any estimate and compare the *expected* n-step return with the true value. The first $$n$$ rewards are the same in both and cancel:
+Let $$V$$ be any estimate and compare the _expected_ n-step return with the true value. The first $$n$$ rewards are the same in both and cancel:
 
 $$
 \begin{aligned}
@@ -1139,7 +1138,7 @@ This holds while $$V$$ stays fixed. **PPO uses exactly this formula** for its ad
 
 {% details **Proof. Forward view and backward view agree** %}
 
-The *forward view* moves each visited state towards its λ-return. That needs the future. The *backward view* uses only the current error and the traces. With accumulating traces, and if $$V$$ changes only after the episode, both give the same total change of each state $$s$$.
+The _forward view_ moves each visited state towards its λ-return. That needs the future. The _backward view_ uses only the current error and the traces. With accumulating traces, and if $$V$$ changes only after the episode, both give the same total change of each state $$s$$.
 
 Sum the forward updates with the formula above, then swap the two sums:
 
@@ -1171,7 +1170,7 @@ On a walk of 384 steps the largest difference is below $$10^{-14}$$:
 
 {% include figure.liquid path="assets/Projects/rl_exercises/both_views.png" alt="Changes of both views after one walk" class="img-fluid rounded z-depth-1" zoomable=true %}
 
-If the values change *during* the episode, the two views agree only roughly. *True online TD(λ)* (dutch traces and a small correction) makes the agreement exact again. A test compares it with the slow definition, which repeats the whole episode after every step.
+If the values change _during_ the episode, the two views agree only roughly. _True online TD(λ)_ (dutch traces and a small correction) makes the agreement exact again. A test compares it with the slow definition, which repeats the whole episode after every step.
 
 {% enddetails %}
 
@@ -1212,7 +1211,7 @@ Coordinates alone are not enough. A value that is linear in x and y has no way t
 
 #### Mountain car with tile coding
 
-The car's engine is too weak to drive up the hill. It must first go backwards to gain speed. Position and speed are continuous, so a table is impossible. *Tile coding* lays 8 shifted grids over the two numbers. A state is described by the 8 tiles it falls into, and its value is the sum of 8 weights. Close states share many tiles and learn from each other:
+The car's engine is too weak to drive up the hill. It must first go backwards to gain speed. Position and speed are continuous, so a table is impossible. _Tile coding_ lays 8 shifted grids over the two numbers. A state is described by the 8 tiles it falls into, and its value is the sum of 8 weights. Close states share many tiles and learn from each other:
 
 {% include figure.liquid path="assets/Projects/rl_exercises/tile_coding.png" alt="Shifted grids, and which points share tiles" class="img-fluid rounded z-depth-1" zoomable=true %}
 
@@ -1238,7 +1237,7 @@ Click a title to open it. The results were checked with code.
 
 **Why no pseudocode?** It is n-step SARSA with an $$n$$ longer than every episode, so the general algorithm already contains it.
 
-**On the mountain car?** Badly. It learns nothing until an episode ends, and a policy that cannot reach the top never ends one. The one-step method notices *during* the first episode that the visited places are worse than expected, and tries others. The closest experiment here is λ = 1, which was the slowest setting at its best step size.
+**On the mountain car?** Badly. It learns nothing until an episode ends, and a policy that cannot reach the top never ends one. The one-step method notices _during_ the first episode that the visited places are worse than expected, and tries others. The closest experiment here is λ = 1, which was the slowest setting at its best step size.
 
 {% enddetails %}
 
@@ -1266,7 +1265,7 @@ for every episode:
 
 {% details **Question 3d. Why is the constant feature needed?** %}
 
-The values are $$\hat q(s, a) = w_a^\top x(s)$$, with a separate weight vector for each action. Without the constant, the features of the start cell are $$[0, 0]$$, so all of its values are 0, *whatever the weights are*. All actions tie there, and the agent leaves the start at random forever. In general, each value plane is forced through 0 at the origin. The constant feature lets it move up and down.
+The values are $$\hat q(s, a) = w_a^\top x(s)$$, with a separate weight vector for each action. Without the constant, the features of the start cell are $$[0, 0]$$, so all of its values are 0, _whatever the weights are_. All actions tie there, and the agent leaves the start at random forever. In general, each value plane is forced through 0 at the origin. The constant feature lets it move up and down.
 
 {% enddetails %}
 
@@ -1281,7 +1280,7 @@ $$
 The true value is unknown, so a target $$U$$ takes its place.
 
 - **Monte Carlo:** $$U = G_t$$ has the right average, so this is real stochastic gradient descent and finds a local minimum.
-- **TD:** $$U = R + \gamma \hat v(S', w)$$ also depends on $$w$$, but the update ignores this. Only half of the gradient is used, hence the name *semi-gradient*.
+- **TD:** $$U = R + \gamma \hat v(S', w)$$ also depends on $$w$$, but the update ignores this. Only half of the gradient is used, hence the name _semi-gradient_.
 
 **Linear case:** $$\hat v = w^\top x(s)$$ has the gradient $$x(s)$$. With tile coding, $$x$$ has eight ones, so the update adds $$\alpha \delta$$ to eight weights and changes the estimate by $$8 \alpha \delta$$. This is why the step sizes above are written as 0.5/8: each update removes half of the error.
 
@@ -1492,21 +1491,21 @@ $$
 
 {% include figure.liquid path="assets/Projects/rl_exercises/queue.png" alt="Learned average reward, the exact best policy and a learned one" class="img-fluid rounded z-depth-1" zoomable=true %}
 
-| Policy | Average reward |
-| --- | --- |
-| Exact best | 2.748 |
+| Policy                                   | Average reward |
+| ---------------------------------------- | -------------- |
+| Exact best                               | 2.748          |
 | Learned by R-learning, four of five runs | 2.738 to 2.747 |
 | Learned by differential SARSA, five runs | 2.734 to 2.746 |
-| Accept everyone | 2.181 |
-| Accept only those who pay 8 | 1.995 |
+| Accept everyone                          | 2.181          |
+| Accept only those who pay 8              | 1.995          |
 
-Both methods learn the rule *be picky when few servers are free*. Differential SARSA estimates a lower average, because it counts the random actions it really takes.
+Both methods learn the rule _be picky when few servers are free_. Differential SARSA estimates a lower average, because it counts the random actions it really takes.
 
 **One learned policy earns 0.** In its table, the state with ten free servers says "reject everyone". That state almost never occurs in training, so its values were never learned. But once the queue gets there, the agent rejects customers forever. Few errors in training do not mean that rare states are safe.
 
 {% include figure.liquid path="assets/Projects/rl_exercises/values.png" alt="Exact differential values" class="img-fluid rounded z-depth-1" zoomable=true %}
 
-*About the numbers:* the draft book says that half of the customers pay 8, but reports an average of about 2.73. With that mix the exact best is 3.73, and with four equally frequent customers it is 2.75. The equal mix is used here.
+_About the numbers:_ the draft book says that half of the customers pay 8, but reports an average of about 2.73. With that mix the exact best is 3.73, and with four equally frequent customers it is 2.75. The equal mix is used here.
 
 #### Answers and proofs: average reward
 
@@ -1532,13 +1531,13 @@ R-learning uses it twice: $$Q(S, A) \leftarrow Q(S, A) + \alpha \delta$$, and $$
 
 {% details **Book exercise 11.1. An on-policy method for tasks that never end** %}
 
-Use the action that is really taken next, as in SARSA, and update the average in *every* step:
+Use the action that is really taken next, as in SARSA, and update the average in _every_ step:
 
 $$
 \delta = R - \bar R + Q(S', A') - Q(S, A), \qquad Q(S, A) \leftarrow Q(S, A) + \alpha \delta, \qquad \bar R \leftarrow \bar R + \beta \delta
 $$
 
-This is *differential SARSA*, the orange line in the graph above. It learns the average reward of the policy it follows, exploration included.
+This is _differential SARSA_, the orange line in the graph above. It learns the average reward of the policy it follows, exploration included.
 
 {% enddetails %}
 
