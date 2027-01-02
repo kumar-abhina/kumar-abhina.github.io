@@ -36,6 +36,52 @@ Two numbers mean two separate runs. An empty cell was not trained. With one or t
 
 {% include figure.liquid path="assets/Projects/Panda_arm_RL/tasks/curves.png" alt="Success during training for all seven tasks" class="img-fluid rounded z-depth-1" zoomable=true caption="Success while learning. Thin lines are single runs, thick lines their average." %}
 
+## Every task on video
+
+Each video shows the same attempts at four moments of training, from the first move on the left to the finished policy on the right. A green frame means the robot is at the goal.
+
+### Reach
+
+{% include video.liquid path="assets/Projects/Panda_arm_RL/tasks/reach_growth.mp4" title="Reach at four moments of training" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
+
+<div class="caption">Move the gripper to the yellow mark. DDPG, 100%. Solved after about 10,000 moves.</div>
+
+### Push
+
+{% include video.liquid path="assets/Projects/Panda_arm_RL/tasks/push_growth.mp4" title="Push at four moments of training" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
+
+<div class="caption">Push the cube to the yellow mark with closed fingers. DDPG, 100%.</div>
+
+### Pick and place
+
+{% include video.liquid path="assets/Projects/Panda_arm_RL/tasks/pick_growth.mp4" title="Pick and place at four moments of training" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
+
+<div class="caption">Lift the cube to a mark on the table or in the air. DDPG with the new start, 100%.</div>
+
+### Robot hand
+
+{% include video.liquid path="assets/Projects/Panda_arm_RL/tasks/hand_growth.mp4" title="Robot hand at four moments of training" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
+
+<div class="caption">Turn the cube until it matches the one on the right. SAC, 98%.</div>
+
+### Slide (not solved)
+
+{% include video.liquid path="assets/Projects/Panda_arm_RL/tasks/slide_growth.mp4" title="Slide (not solved) at four moments of training" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
+
+<div class="caption">Hit the puck so that it stops at a mark out of reach. DDPG, 8%.</div>
+
+### Flip (not solved)
+
+{% include video.liquid path="assets/Projects/Panda_arm_RL/tasks/flip_growth.mp4" title="Flip (not solved) at four moments of training" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
+
+<div class="caption">Turn the cube to a given orientation. SAC, 2%.</div>
+
+### Stack (not solved)
+
+{% include video.liquid path="assets/Projects/Panda_arm_RL/tasks/stack_growth.mp4" title="Stack (not solved) at four moments of training" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
+
+<div class="caption">Put the green cube on the blue one, at the marked place. SAC, 0%. At the end the arm does not move the cubes at all.</div>
+
 ## How they learn
 
 The arm only hears "reached" or "not reached": the reward is 0 at the goal and -1 everywhere else. A random arm almost never gets there, so there is nothing to learn from. **Hindsight experience replay** solves this. If the cube ended in the wrong place, the attempt still shows how to bring it to _that_ place. So 80% of the training samples get a new goal $$g'$$, a place the cube reached later in the same attempt:
@@ -107,10 +153,6 @@ The fix: half of the training attempts start with the cube already between the f
 | On or near the table (35) | 29          | 35         | 26         | 34        |
 | In the air (29)           | 0           | **29**     | 0          | **29**    |
 
-{% include video.liquid path="assets/Projects/Panda_arm_RL/tasks/pick_growth.mp4" title="Pick and place at four moments of training" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
-
-<div class="caption">The same attempts after 0, 300,000, 750,000 and 1.5 million moves (DDPG with the new start).</div>
-
 {% include figure.liquid path="assets/Projects/Panda_arm_RL/tasks/pick_paths.png" alt="Paths of the cube during training" class="img-fluid rounded z-depth-1" zoomable=true caption="The way of the cube in all 64 tests, from above and from the side. Green: ended at the goal." %}
 
 {% include figure.liquid path="assets/Projects/Panda_arm_RL/tasks/pick_training.png" alt="Measurements during the training of pick and place" class="img-fluid rounded z-depth-1" zoomable=true caption="The inside of this run. Third chart: at first the critic is far too optimistic, later its expectation matches the reward it really gets." %}
@@ -122,10 +164,6 @@ The fix: half of the training attempts start with the cube already between the f
 ## A robot hand turns a cube
 
 The Shadow Hand has 20 controls, and it has to turn the cube to a given angle without dropping it. SAC with hindsight needed about 1 million of its 2 million moves to become reliable, and ended at 98%. This is one run.
-
-{% include video.liquid path="assets/Projects/Panda_arm_RL/tasks/hand_growth.mp4" title="The robot hand at four moments of training" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
-
-<div class="caption">Four moments of training. The cube on the right shows the wanted angle.</div>
 
 {% include video.liquid path="assets/Projects/Panda_arm_RL/tasks/hand_mind.mp4" title="Actions and expectations of the robot hand" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
 
@@ -145,6 +183,10 @@ A policy can learn the quirks of its simulator instead of the task. To test this
 
 <div class="caption">This is a separate test run, so the PyBullet numbers can differ slightly from the table above.</div>
 
+{% include video.liquid path="assets/Projects/Panda_arm_RL/tasks/push_two_engines.mp4" title="Push in PyBullet and MuJoCo" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
+
+<div class="caption">Push with SAC in both engines. The video of pick and place in both engines is at the top of the page.</div>
+
 ### Domain randomization
 
 Domain randomization trains in a slightly different world every attempt: other friction, mass and motor strength, sensor noise and delays. The idea is that the policy then copes with anything. I trained two push runs that way and changed the conditions in MuJoCo step by step.
@@ -158,10 +200,6 @@ Domain randomization trains in a slightly different world every attempt: other f
 ## What does not work yet
 
 Slide, flip and stack are still unsolved. Flip and stack both need a firm grasp first, so the new start that fixed pick and place is the next thing to try there.
-
-{% include video.liquid path="assets/Projects/Panda_arm_RL/tasks/stack_growth.mp4" title="Stacking attempts at four moments of training" class="img-fluid rounded z-depth-1" controls=true autoplay=true loop=true muted=true %}
-
-<div class="caption">Stack during 3 million moves of training. At the end the arm does not move the cubes at all: it never found out that touching them pays off.</div>
 
 ## Where it started
 
